@@ -467,7 +467,7 @@ export default function MirrorLandingPage() {
             it, and that it has seen it on your Wi-Fi.
           </Card>
           <Card title="2. Connect the VPN">
-            In AXe Mirror, tap Developer VPN on your Mac&apos;s card, then Connect VPN. iOS asks you first, the first time.
+            In AXe Mirror, connect to your Mac, then tap Developer VPN and Connect VPN. iOS asks you first, the first time.
           </Card>
           <Card title="3. Go">
             When your Mac says Xcode is connected, leave. On another Wi-Fi or on mobile data, the phone stays in

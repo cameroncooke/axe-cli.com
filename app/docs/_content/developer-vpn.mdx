@@ -15,7 +15,7 @@ Xcode can build, run and debug on an iPhone without a cable, but only while the 
 
 With the bridge on and Developer VPN connected, it stays. Your Mac at home, and the agent working on it, can install a new build on the phone in your pocket, read its console and attach the debugger. So can [`axe`'s device commands](/docs/physical-devices).
 
-It is a separate thing from Mirror. Mirror shows your Mac's simulators on your phone. Developer VPN lets your Mac reach your phone. Each paired Mac has a row for both in the app, and turning one on never starts the other.
+It is a separate thing from Mirror. Mirror shows your Mac's simulators on your phone. Developer VPN lets your Mac reach your phone. A Mac's screen in the app has a section for each, beside its apps, and turning one on never starts the other.
 
 ## How it works
 
@@ -43,7 +43,7 @@ Xcode does not know anything has changed. It finds the iPhone where it expects t
 
    <img src="/docs/mac/bridge-setup.png" alt="The bridge's check-list: paired with AXe Mirror, Developer VPN set up in AXe Mirror, trusted by Xcode on this Mac, and seen on this Wi-Fi." width={460} />
 
-3. **Connect the VPN.** In AXe Mirror, find the Mac's card and tap **Developer VPN**, then **Connect VPN**. The first time, iOS asks whether AXe Mirror may add a VPN configuration.
+3. **Connect the VPN.** In AXe Mirror, tap **Connect** on the Mac's card, then **Developer VPN**, then **Connect VPN**. The first time, iOS asks whether AXe Mirror may add a VPN configuration.
 4. **Follow the Mac.** The bridge now takes Xcode's connection over, and it says what it needs as it goes. It asks you to unplug the phone and turn its Wi-Fi off for a moment, then to turn it back on. The menu in AXe for Mac, and `axe remote status`, show each step.
 5. **Wait for Connected.** When the bridge says Xcode is connected to the iPhone, and stays connected when it leaves this Wi-Fi, you can go.
 
@@ -118,15 +118,16 @@ While the VPN is on, programs running as you on that Mac can open connections to
 
 ## A Mac on an older AXe
 
-AXe Mirror 1.3 works with a Mac on any AXe, as the app always has. A Mac on an AXe from before the Developer VPN pairs, mirrors and installs builds as before. Its Developer VPN row says **Not set up**, and the screen behind it says why.
+AXe Mirror 1.3 works with a Mac on any AXe, as the app always has. A Mac on an AXe from before the Developer VPN pairs, mirrors and installs builds as before. Its Developer VPN section says **Not set up**, and the screen behind it says why.
 
 The Mac and the app tell each other their version and what they can do, when they pair and each time they connect, so the screen names what that Mac runs and what would fix it:
 
 | The screen says | What to do |
 |-----------------|------------|
-| "… runs an older AXe. Developer VPN needs AXe 2.4 or later." | Update AXe on that Mac, then choose Pair Again. |
-| "… That copy has no Wireless Bridge, which comes with AXe for Mac." | The Mac's `axe` is new enough but was installed alone. Install AXe for Mac on it, then choose Pair Again. |
-| "… was paired before this app had the Developer VPN." | Nothing to update. Choose Pair Again. |
+| "… runs an older AXe. Developer VPN needs AXe 2.4 or later." | Update AXe on that Mac. |
+| "… That copy has no Wireless Bridge, which comes with AXe for Mac." | The Mac's `axe` is new enough but was installed alone. Install AXe for Mac on it. |
+
+A Mac you paired before the Developer VPN existed does not need pairing again. The app and the Mac exchange what the VPN needs each time they connect, so it is set up the next time you connect to that Mac.
 
 The Mac does the same for the iPhone: the bridge's check-list names the AXe Mirror the iPhone runs and the version the Developer VPN needs.
 
@@ -134,7 +135,7 @@ The Mac does the same for the iPhone: the bridge's check-list names the AXe Mirr
 
 | What you see | What to do |
 |--------------|------------|
-| Developer VPN says Not set up | The phone was paired before the VPN existed on one side. Update AXe on the Mac and AXe Mirror on the phone, then Pair Again. |
+| Developer VPN says Not set up | One side is from before the VPN. Update AXe on the Mac and AXe Mirror on the phone, then connect to the Mac once from the app. There is no need to pair again. |
 | The bridge says Waiting for iPhone | Turn on Developer VPN for that Mac in AXe Mirror. |
 | "has not been seen on this Wi-Fi yet" | Unlock the phone on the Mac's network and try again, or run `axe remote service setup bridge --capture`. |
 | "Xcode does not know" the phone | Connect it to the Mac with a cable once and trust it. Check that Developer Mode is on. |

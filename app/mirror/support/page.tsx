@@ -78,9 +78,9 @@ export default function MirrorSupportPage() {
           Network). A Mac with an older AXe is not listed: scan or type its code.
         </li>
         <li>
-          <strong>Developer VPN says &quot;Not set up&quot;.</strong> That Mac was paired without it. Open the row: it says
-          which AXe the Mac runs and what to do, which is to update AXe on the Mac or install AXe for Mac on it, then
-          choose Pair Again. Mirror works as it is. See the{" "}
+          <strong>Developer VPN says &quot;Not set up&quot;.</strong> Connect to that Mac and open Developer VPN: it says
+          which AXe the Mac runs and what to do, which is to update AXe on the Mac or install AXe for Mac on it. You
+          never need to pair again for it. Mirror works as it is. See the{" "}
           <Link href="/docs/developer-vpn">Developer VPN guide</Link>.
         </li>
       </ul>
