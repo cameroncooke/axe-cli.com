@@ -22,7 +22,7 @@ The app starts nothing of its own. Each switch runs an `axe remote` command, and
 2. Open it and drag AXe to Applications.
 3. Open AXe. Its icon appears in the menu bar.
 
-The app has its own copy of `axe` inside, the one it was released with, so nothing else needs installing. You do not need Homebrew's `axe` as well, though the two live together happily.
+The app has its own copy of `axe` inside, the one it was released with, and the Wireless Bridge beside it, so nothing else needs installing. You do not need Homebrew's `axe` as well, though the two live together happily.
 
 <Callout variant="warn" title="No icon in the menu bar?">
 macOS can hide a new app's menu bar icon. The app says so when it notices. In System Settings, open Menu Bar and turn on AXe under Allow in the Menu Bar.
@@ -116,7 +116,7 @@ Publishing builds is still done with [`axe remote build`](/docs/mirror#install-y
 
 ## The app and the command line
 
-Every release ships both, at the same version.
+Every release of `axe` ships a new app with that `axe` inside. The app has a version of its own, starting at 1.0, and About shows which `axe` it carries.
 
 - A service the app started shows in `axe remote status`. A host you started with `axe remote` in a terminal shows in the app as Running in Terminal.
 - A device paired in the app is in `axe remote devices`, and the other way round.
@@ -125,7 +125,7 @@ Every release ships both, at the same version.
 
 ## Updates
 
-The app checks for a new version and offers it, with the release notes. Updating the app updates the `axe` inside it. Settings > Updates turns the checks off, or lets the app install updates by itself.
+The app checks for a new version and offers it, with the release notes. Updating the app updates the `axe` and the Wireless Bridge inside it. Settings > Updates turns the checks off, or lets the app install updates by itself.
 
 ## Remove it
 
