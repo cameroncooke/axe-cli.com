@@ -33,7 +33,7 @@ Xcode does not know anything has changed. It finds the iPhone where it expects t
 
 - **An iPhone with AXe Mirror 1.3 or later**, paired with the Mac from that version. Pairing is when the two swap the VPN's keys, so a device paired from an older app, or with an older AXe on the Mac, has to be paired again.
 - **The same iPhone trusted by Xcode on that Mac**, with Developer Mode on. Connect it with a cable once and trust the Mac, if you never have.
-- **The Wireless Bridge on the Mac.** The Wireless Bridge row in AXe for Mac, or `axe remote service setup bridge`, says if your copy of AXe came without it.
+- **[AXe for Mac](/docs/axe-for-mac) on the Mac.** The Wireless Bridge is inside it. An `axe` installed alone, from Homebrew, does not include the bridge.
 - **Both on the same Wi-Fi to begin with.** The bridge has to see the phone on your network once, and the handover happens there.
 
 ## Set it up
@@ -50,6 +50,8 @@ Xcode does not know anything has changed. It finds the iPhone where it expects t
 The VPN stays on when you close AXe Mirror. Check Xcode on the Mac, not the app, to confirm the device is there: the VPN being connected and Xcode having a working connection are two separate things.
 
 ### From the command line
+
+The bridge is in the `axe` inside AXe for Mac, at `/Applications/AXe.app/Contents/Resources/axe/axe`. Run that one for these commands: an `axe` from Homebrew answers that it does not include the bridge.
 
 ```shell
 axe remote service setup bridge     # what the bridge needs, and what is missing
@@ -126,7 +128,7 @@ AXe Mirror 1.3 works with a Mac on any AXe, as the app always has. A Mac on an A
 | The bridge says Waiting for iPhone | Turn on Developer VPN for that Mac in AXe Mirror. |
 | "has not been seen on this Wi-Fi yet" | Unlock the phone on the Mac's network and try again, or run `axe remote service setup bridge --capture`. |
 | "Xcode does not know" the phone | Connect it to the Mac with a cable once and trust it. Check that Developer Mode is on. |
-| "This copy of AXe has no bridge" | Your copy of AXe came without the bridge's runtime. It can be built from [the repository](https://github.com/cameroncooke/AXe/tree/main/AXeVPNAgent). |
+| "This copy of AXe does not include the bridge" | That `axe` was installed alone. The bridge comes with [AXe for Mac](/docs/axe-for-mac): use its switch, or the `axe` inside it. |
 | The VPN is connected but Xcode lost the device | The connection Xcode had has dropped. Join the Mac's Wi-Fi for a moment and let the bridge hand over again. A fresh connection over mobile data alone is not something iOS has allowed in testing. |
 | Another VPN went off | iOS runs one at a time. Disconnect Developer VPN to use the other. |
 
