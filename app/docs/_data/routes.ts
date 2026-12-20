@@ -13,8 +13,11 @@ export type DocSlug =
   | "keyboard-input"
   | "batch"
   | "screenshots-video"
-  | "mirror"
   | "settings"
+  | "mirror"
+  | "axe-for-mac"
+  | "remote-services"
+  | "developer-vpn"
   | "physical-devices"
   | "iphone-duo"
   | "agent-mode"
@@ -55,8 +58,11 @@ export const PAGES_ORDER: DocSlug[] = [
   "keyboard-input",
   "batch",
   "screenshots-video",
-  "mirror",
   "settings",
+  "mirror",
+  "axe-for-mac",
+  "remote-services",
+  "developer-vpn",
   "physical-devices",
   "iphone-duo",
   "agent-mode",
@@ -142,17 +148,35 @@ export const PAGE_META: Record<DocSlug, DocRoute> = {
     group: "Usage",
     description: "Capture PNGs, record MP4s, stream frames and native H.264, and follow folds and rotations.",
   },
-  mirror: {
-    slug: "mirror",
-    title: "AXe Mirror",
-    group: "Usage",
-    description: "See and touch a simulator from an iPhone or iPad, and install your builds on it: pairing, the remote commands, events, relays and security.",
-  },
   settings: {
     slug: "settings",
     title: "Device Settings",
     group: "Usage",
     description: "Change appearance, text size, accessibility settings, VoiceOver, simulated location and the status bar.",
+  },
+  mirror: {
+    slug: "mirror",
+    title: "AXe Mirror",
+    group: "Remote",
+    description: "See and touch a simulator from an iPhone or iPad, and install your builds on it: pairing, the remote commands, events, relays and security.",
+  },
+  "axe-for-mac": {
+    slug: "axe-for-mac",
+    title: "AXe for Mac",
+    group: "Remote",
+    description: "The menu bar app for AXe's remote services: install it, pair devices, read the menu, use another Mac's simulators and builds in a window, and its settings.",
+  },
+  "remote-services": {
+    slug: "remote-services",
+    title: "Background Services",
+    group: "Remote",
+    description: "Run the AXe Mirror host in the background with axe remote service, read axe remote status, and let devices nearby find this Mac to pair with.",
+  },
+  "developer-vpn": {
+    slug: "developer-vpn",
+    title: "Developer VPN",
+    group: "Remote",
+    description: "Keep Xcode connected to an iPhone that has left your network: the Developer VPN in AXe Mirror and the Wireless Bridge on the Mac, how they work, what they can reach and how to turn them off.",
   },
   "physical-devices": {
     slug: "physical-devices",
@@ -225,9 +249,13 @@ export const SIDEBAR_GROUPS: SidebarGroup[] = [
       { slug: "keyboard-input" },
       { slug: "batch" },
       { slug: "screenshots-video" },
-      { slug: "mirror" },
       { slug: "settings" },
     ],
+  },
+  {
+    label: "Remote",
+    icon: "Zap",
+    items: [{ slug: "mirror" }, { slug: "axe-for-mac" }, { slug: "remote-services" }, { slug: "developer-vpn" }],
   },
   { label: "Devices", icon: "Smartphone", items: [{ slug: "physical-devices" }, { slug: "iphone-duo" }] },
   {

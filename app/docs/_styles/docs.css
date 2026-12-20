@@ -192,3 +192,6 @@ html[data-docs-theme="light"] .docs-root .topbar { background: rgba(255, 255, 25
   .docs-root .feature-grid, .docs-root .option-grid { grid-template-columns: 1fr; }
   .docs-root .pager { grid-template-columns: 1fr; }
 }
+
+/* A screenshot in a guide. */
+.docs-root .prose img { display: block; max-width: min(100%, 720px); height: auto; margin: 18px auto 6px; border-radius: 12px; border: 1px solid var(--border-primary); }

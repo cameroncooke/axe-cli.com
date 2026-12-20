@@ -39,18 +39,21 @@ export default function MirrorSupportPage() {
       <h2>Pair the app with your Mac</h2>
       <ol>
         <li>
-          On the Mac, run <code>axe remote pair</code>. It shows a QR code and a one-time code in the form{" "}
-          <code>XXXXX-XXXXX</code>.
+          On the Mac, choose Pair a Device in <Link href="/docs/axe-for-mac">AXe for Mac</Link>, or run{" "}
+          <code>axe remote pair</code>. It shows a QR code and a one-time code in the form <code>XXXXX-XXXXX</code>.
         </li>
-        <li>In AXe Mirror, scan the QR code or type the code. The code works once, and for ten minutes.</li>
         <li>
-          On the Mac, run <code>axe remote</code>, then tap your Mac in the app and choose a simulator. To show one
-          simulator only, run <code>axe remote mirror --udid &lt;UDID&gt;</code> with the UDID of a booted simulator.
+          In AXe Mirror, scan the QR code or type the code. On the same Wi-Fi, the app also lists the Macs near you:
+          choose yours and type the code it shows. The code works once, and for ten minutes.
+        </li>
+        <li>
+          On the Mac, turn on AXe Server in AXe for Mac, or run <code>axe remote</code>. Then tap your Mac in the app
+          and choose a simulator. To show one simulator only, run <code>axe remote mirror --udid &lt;UDID&gt;</code> with
+          the UDID of a booted simulator.
         </li>
       </ol>
       <p>
-        You pair once. After that, the app can connect whenever <code>axe remote</code> is running. Press{" "}
-        <code>Ctrl+C</code> on the Mac to stop.
+        You pair once. After that, the app can connect whenever AXe Server is on, or <code>axe remote</code> is running.
       </p>
 
       <h2>Troubleshooting</h2>
@@ -68,6 +71,16 @@ export default function MirrorSupportPage() {
         </li>
         <li>
           <strong>The picture is laggy on the same Wi-Fi.</strong> A wired network connection for the Mac helps.
+        </li>
+        <li>
+          <strong>No Macs are listed nearby.</strong> A Mac is listed while AXe Server is on and both are on the same
+          network, and iOS has to allow the app onto your local network (Settings › Privacy &amp; Security › Local
+          Network). A Mac with an older AXe is not listed: scan or type its code.
+        </li>
+        <li>
+          <strong>Developer VPN says &quot;Not set up&quot;.</strong> That Mac was paired without it. Update AXe on the Mac,
+          then choose Pair Again. Mirror works as it is. See the{" "}
+          <Link href="/docs/developer-vpn">Developer VPN guide</Link>.
         </li>
       </ul>
 

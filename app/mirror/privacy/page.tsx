@@ -3,7 +3,7 @@ import { ISSUES_URL, MirrorPage } from "../_components/mirror-page"
 
 const TITLE = "AXe Mirror Privacy Policy"
 const DESCRIPTION =
-  "AXe Mirror has no accounts, no analytics, no advertising and no tracking. This page explains what the app stores on your device and how video, touches and builds travel."
+  "AXe Mirror has no accounts, no analytics, no advertising and no tracking. This page explains what the app stores on your device, how video, touches and builds travel, and what its optional Developer VPN carries."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -20,13 +20,14 @@ export default function MirrorPrivacyPage() {
   return (
     <MirrorPage
       title="Privacy Policy"
-      lede="AXe Mirror is an app for iPhone and iPad that shows an iOS Simulator running on your Mac, sends your touches back to it, and installs builds of your own apps from that Mac. This policy covers the AXe Mirror app."
-      note="Effective 25 November 2026"
+      lede="AXe Mirror is an app for iPhone and iPad that shows an iOS Simulator running on your Mac, sends your touches back to it, and installs builds of your own apps from that Mac. Its optional Developer VPN lets Xcode on that Mac reach the device when it is on another network. This policy covers the AXe Mirror app."
+      note="Effective 20 December 2026"
     >
       <h2>Summary</h2>
       <p>
         AXe Mirror has no accounts, no analytics, no advertising and no tracking. The developer collects no personal
-        data through it.
+        data through it. That includes the Developer VPN: no data from it is collected, and none is sold, used or
+        disclosed to anyone for any purpose.
       </p>
 
       <h2>What the app stores on your device</h2>
@@ -40,6 +41,12 @@ export default function MirrorPrivacyPage() {
           <strong>Its own identity key.</strong> This is a random number kept in the device&apos;s Keychain. It never
           leaves the device. iOS may keep Keychain items after an app is removed, so if you reinstall the app it reuses
           the same key. Erasing the device removes it.
+        </li>
+        <li>
+          <strong>Its Developer VPN key, and a VPN configuration for each Mac you connect it to.</strong> The key is a
+          second random number in the device&apos;s Keychain, separate from the identity key, and it never leaves the
+          device. The configuration is kept by iOS, holds that Mac&apos;s public ID, and is listed in Settings › General ›
+          VPN &amp; Device Management, where you can delete it. No configuration is added until you choose Connect VPN.
         </li>
         <li>
           <strong>A build you have asked to install.</strong> The app holds it in its temporary files while iOS installs
@@ -58,7 +65,12 @@ export default function MirrorPrivacyPage() {
           never stored or sent.
         </li>
         <li>
-          <strong>Local network.</strong> Used to connect directly to your own Mac.
+          <strong>Local network.</strong> Used to connect directly to your own Mac, and to list the Macs on your own
+          network that can be paired with. A Mac announces only its name there.
+        </li>
+        <li>
+          <strong>VPN configuration.</strong> iOS asks before the app may add one, the first time you choose Connect
+          VPN. The app adds none without that.
         </li>
       </ul>
 
@@ -75,6 +87,41 @@ export default function MirrorPrivacyPage() {
       <p>
         The AXe relay keeps short-lived operational logs and aggregate counts, such as the number of connections and the
         volume of traffic, for running the service. It does not keep video, touch data or builds.
+      </p>
+
+      <h2 id="developer-vpn">The Developer VPN</h2>
+      <p>
+        The Developer VPN is optional and is off until you turn it on for a Mac you have paired. It exists so that
+        Xcode on that Mac can reach your device for development when the two are on different networks.
+      </p>
+      <ul>
+        <li>
+          <strong>What it carries.</strong> Traffic between your device and that Mac, and nothing else. The tunnel has
+          one route, to the Mac&apos;s end of it. It is not the device&apos;s default route and it does not change its DNS, so
+          your browsing and your other apps&apos; traffic never enter it.
+        </li>
+        <li>
+          <strong>Who is at the other end.</strong> Only the Mac you paired. Each side knows the other by the public key
+          it was given when you paired, and any other device is refused.
+        </li>
+        <li>
+          <strong>How it travels.</strong> As the rest does: end-to-end encrypted between your two devices, directly
+          when they can connect and through a relay when they cannot. A relay sees the IP addresses and public
+          connection IDs of the two devices, and cannot read the content.
+        </li>
+        <li>
+          <strong>What is collected.</strong> Nothing. The developer runs no VPN server, receives none of the traffic
+          and keeps no record of it. No data from the VPN is sold, used or disclosed to third parties for any purpose.
+        </li>
+        <li>
+          <strong>What the Mac can do.</strong> While the VPN is on, software on that Mac can connect to your device as
+          it could on your own Wi-Fi. A Mac your device already trusts for development can install apps on it, read
+          information about it and debug your builds. Connect only to a Mac that is yours.
+        </li>
+      </ul>
+      <p>
+        Disconnect VPN in the app, or the VPN switch in Settings, stops it. Forgetting the Mac in the app removes its
+        configuration.
       </p>
 
       <h2 id="builds">Builds you install</h2>

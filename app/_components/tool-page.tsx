@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 
 export const APP_STORE_URL = "https://apps.apple.com/app/id6836545597"
 export const ISSUES_URL = "https://github.com/cameroncooke/AXe/issues"
+export const MAC_APP_URL = "https://github.com/cameroncooke/AXe/releases/latest/download/AXe.dmg"
 
 /** AXe's three tools. Each has its own page, and every one of those pages links to the other two. */
 export const TOOLS = [

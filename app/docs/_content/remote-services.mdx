@@ -1,0 +1,104 @@
+<PageHeader
+  breadcrumbs={["Docs", "Remote", "Background Services"]}
+  title="Background Services"
+  lede="Run the AXe Mirror host in the background, see what it is doing, and let devices on your network find this Mac to pair with. These are the commands AXe for Mac uses, and a script or an agent can use them too."
+  meta={["Apple silicon, macOS 14.5 or later", "No terminal left open", "JSON for scripts"]}
+/>
+
+## Overview
+
+`axe remote` runs in the terminal you start it in, and stops when that terminal closes. The service commands run the same host in the background instead.
+
+```shell
+axe remote service start server   # share simulators and builds, in the background
+axe remote status                 # what is running, and who is connected
+axe remote service stop server
+```
+
+There are two services:
+
+| Service | What it does |
+|---------|--------------|
+| `server` | The AXe Mirror host: this Mac's simulators and builds, for the devices you have paired. It is what `axe remote` starts. |
+| `bridge` | The Wireless Bridge: keeps Xcode connected to a paired iPhone after it leaves this Mac's network. Experimental. See [Developer VPN](/docs/developer-vpn). |
+
+[AXe for Mac](/docs/axe-for-mac) is these commands with switches. A service started here shows in the app, and one started in the app shows here.
+
+## Start and stop
+
+```shell
+axe remote service start server
+axe remote service start server --no-nearby
+axe remote service stop server
+```
+
+`start` returns once the service is up, and the service carries on after the terminal closes. `stop` stops a service that AXe started.
+
+A host you started yourself with `axe remote` in a terminal is not AXe's to stop. It reads `external` in the status, and you stop it where you started it, with `Ctrl+C`.
+
+| Option | Meaning |
+|--------|---------|
+| `--no-nearby` | Start the server without telling devices on this network that this Mac can be paired with. See [Nearby pairing](#nearby-pairing). |
+
+The bridge takes `--viewer`, `--udid` and `--lan` when it cannot work out which iPhone and network to use. See [Developer VPN](/docs/developer-vpn#from-the-command-line).
+
+## Status
+
+```shell
+axe remote status
+axe remote status --json
+axe remote status --watch
+```
+
+`status` prints a line for each service: its name, its state and what it is doing. `--json` gives a script the same as one object, and `--watch` prints it again each time something changes, until `Ctrl+C`.
+
+```json
+{
+  "schema": 1,
+  "axe": "<version>",
+  "server": { "state": "connected", "detail": "iPhone Duo is using iPhone 17 Pro", "pid": 4242 },
+  "bridge": { "state": "stopped" }
+}
+```
+
+| State | Meaning |
+|-------|---------|
+| `stopped` | Not running. |
+| `starting`, `running` | On its way up, or up and still connecting. |
+| `ready` | The server is up, with no device connected. For the bridge: Xcode is connected to the iPhone, and stays connected when it leaves your Wi-Fi. |
+| `connected` | The server has a device connected; `detail` says who, and what they have open. For the bridge: Developer VPN is on, and Xcode is not connected yet. |
+| `waiting` | The bridge is waiting for something on the iPhone, such as Developer VPN being turned on. `detail` says what. |
+| `failed` | It stopped, or could not start. `detail` says why. |
+| `external` | Started in a terminal with `axe remote`, outside the service commands. |
+
+## Pairing from a script
+
+`axe remote pair --json` and `axe remote devices --json` say enough for another tool to pair a device and list what is paired, which is how AXe for Mac does it.
+
+```shell
+axe remote pair --json      # a code line, then a paired line
+axe remote devices --json   # {viewers: [{id, name, paired}]}
+```
+
+See [`remote pair`](/docs/mirror#remote-pair) and [`remote devices`](/docs/mirror#remote-devices).
+
+## Nearby pairing
+
+A running host says on your local network that this Mac can be paired with, so that the place you pair can list it:
+
+- AXe Mirror 1.3 on an iPhone or iPad lists the Macs near it on its pairing screen.
+- AXe for Mac lists them under Connect to Another Mac.
+
+Choosing a Mac asks it for a code. It pairs nothing. With AXe for Mac open on that Mac, its pairing window comes up with a code to type. A Mac that runs `axe` alone has nowhere to show a code, so the device says to run `axe remote pair` there, and the host prints a `pairRequest` event with the name of the device that asked.
+
+- Only the Mac's name is announced, as the Bonjour service `_axe-remote._tcp`.
+- A host answers one device at most every five seconds.
+- `--no-nearby`, on `axe remote` and on `service start server`, announces nothing. Pairing by code works as before.
+- A `--demo` host, and one that serves a single simulator with `--udid`, never announces itself.
+- macOS and iOS each ask once before an app may look at the local network. The list stays empty until that is allowed.
+
+## Related
+
+- [AXe Mirror](/docs/mirror)
+- [AXe for Mac](/docs/axe-for-mac)
+- [Developer VPN](/docs/developer-vpn)

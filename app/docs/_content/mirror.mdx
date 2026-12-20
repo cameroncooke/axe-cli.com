@@ -1,5 +1,5 @@
 <PageHeader
-  breadcrumbs={["Docs", "Usage", "AXe Mirror"]}
+  breadcrumbs={["Docs", "Remote", "AXe Mirror"]}
   title="AXe Mirror"
   lede="Use your Mac's iOS Simulators from an iPhone or iPad, and install your own builds on it. The axe remote command is the Mac's side, and the free AXe Mirror app is the other."
   meta={["Apple silicon, macOS 14.5 or later", "iOS or iPadOS 17.5 or later", "Simulators only"]}
@@ -16,12 +16,14 @@
 - Only devices you have paired with the Mac can connect, and every paired device can be connected at once.
 - The connection is end-to-end encrypted, and direct between the two devices when they can reach each other.
 
+The Mac's side has two forms, and they are the same thing underneath: the `axe remote` commands on this page, and [AXe for Mac](/docs/axe-for-mac), a menu bar app that runs them for you. The app also has [Developer VPN](/docs/developer-vpn), in beta, which keeps Xcode connected to your iPhone when it has left your network. It is separate from mirroring, and off until you turn it on.
+
 <Callout variant="info" title="Try it without a Mac">
 The app has a "Try the demo" button. It connects to a demo simulator run by the AXe project.
 </Callout>
 
-<Callout variant="info" title="Renamed in AXe 2.2">
-These commands were `axe mirror` in AXe 2.1, and `axe mirror viewers` is now `axe remote devices`. The old names still run, so scripts keep working. What is new on this page needs AXe 2.2 and version 1.2 of the app.
+<Callout variant="info" title="Which version has what">
+Choosing simulators, installing builds and folding a Duo need version 1.2 of the app. Nearby pairing, Send to iPhone and Developer VPN need version 1.3, and the AXe that came out with it. Version 1.3 works with a Mac on an older AXe, back to 2.2, and an older app works with a newer AXe: what one side does not have is simply not offered. The commands were `axe mirror` before AXe 2.2, and the old names still run.
 </Callout>
 
 ## Get the app
@@ -39,16 +41,16 @@ xcodegen generate
 open AXeMirror.xcodeproj
 ```
 
-In Xcode, select the AXeMirror target, open Signing & Capabilities, choose your own team and change the bundle identifier to one of your own. Then connect your iPhone or iPad and press Run. The folder's README has the full steps, including a command-line build.
+Change the app's identifier to one of your own, `AXE_APP_ID` in `project-novpn.yml`, before you generate the project. In Xcode, open Signing & Capabilities and choose your own team for both targets. Then connect your iPhone or iPad and press Run. The folder's README has the full steps, including a command-line build.
 
 <Callout variant="info" title="Free Apple ID">
-With a free Apple ID, an app you build yourself stops opening after seven days and has to be installed again. The Macs you paired stay paired as long as you do not delete the app.
+Apple lets only a paid developer account sign a VPN, so with a free Apple ID build the app without Developer VPN: `xcodegen generate --spec project-novpn.yml`, then open `AXeMirrorNoVPN.xcodeproj`. An app built that way stops opening after seven days and has to be installed again. The Macs you paired stay paired as long as you do not delete the app.
 </Callout>
 
 ## Requirements
 
 - **Mac:** Apple silicon and macOS 14.5 or later, with AXe and Xcode's Simulator.
-- **iPhone or iPad:** iOS or iPadOS 17.5 or later, with the AXe Mirror app. Choosing simulators, installing builds and folding a Duo need version 1.2 of the app.
+- **iPhone or iPad:** iOS or iPadOS 17.5 or later, with the AXe Mirror app.
 
 ## Quick start
 
@@ -63,6 +65,30 @@ axe remote          # starts the host
 4. In the app, tap the Mac, then Simulators, and choose one.
 
 You pair a device once. After that, it can connect whenever the host is running.
+
+With [AXe for Mac](/docs/axe-for-mac) there is nothing to type: turn on AXe Server and choose Pair a Device in its menu.
+
+## Pairing
+
+There are three ways to give the app the code, and all three end in the same pairing.
+
+- **Scan.** Point the app's camera at the QR code that `axe remote pair`, or Pair a Device in AXe for Mac, shows.
+- **Type.** Type the ten characters under it.
+- **Nearby.** The app's pairing screen lists the Macs it finds on your network. Choose one and that Mac shows a code; type it. Being found pairs nothing: the code is still what does it. A Mac is listed while its host is running, and one on an older AXe, or on another network, is not listed and pairs by its code as before. See [Nearby pairing](/docs/remote-services#nearby-pairing).
+
+A code works once, and for ten minutes.
+
+## Run it in the background
+
+`axe remote` stops when its terminal closes. To leave the host running:
+
+```shell
+axe remote service start server
+axe remote status
+axe remote service stop server
+```
+
+See [Background Services](/docs/remote-services), or use [AXe for Mac](/docs/axe-for-mac), which does this with a switch and starts the host again if it stops.
 
 ## Simulators from your phone
 
@@ -102,6 +128,9 @@ axe remote builds
 - **Registered devices.** The device has to be in the provisioning profile. `--allow-provisioning-updates` lets Xcode make the profile again, which is how a device registered since gets in.
 - **One-time setup.** iOS installs an app only over HTTPS from a name it trusts, so the first Install on each Mac opens a short setup: you install a certificate and switch it on in Settings, with a video of the taps playing alongside. The certificate can vouch only for the three names the app uses, and you can remove it in Settings › General › VPN & Device Management.
 - **Nothing else in the way.** The build travels over the paired connection, direct when it can be and through the relay when not. A download that loses its connection carries on where it stopped.
+- **Groups.** `--group "Downloads" --group-description "Resumable downloads"` publishes a build in a group: the builds of one feature, branch or agent, kept apart from the rest of the app's builds. The app lists each group with its name and what it is for.
+- **Sent from a Mac.** In [AXe for Mac](/docs/axe-for-mac#builds), Send to iPhone offers a build to every iPhone and iPad connected to that Mac. In the app it shows as Build ready, with Install. It needs version 1.3 of the app.
+- **A web page, if you want one.** `axe remote --web-url <address>` also serves each build as a page to install from Safari, for a first install or when the app is not there to install from. iOS installs only from an HTTPS address it trusts, so the address is one you provide in front of the Mac; AXe does not set that up.
 
 `axe remote builds` lists what is on offer and manages it:
 
@@ -136,6 +165,18 @@ Starts the host. Paired devices choose a simulator and install builds. It prints
 | `--relay-url <url>` | Use this relay and no other. By default AXe picks from its published list. |
 | `--builds <folder>` | Offer the builds in this folder instead of AXe's own store. Defaults to `AXE_MIRROR_BUILDS`. |
 | `--no-builds` | Offer no builds to install. |
+| `--no-nearby` | Do not tell devices on this network that this Mac can be paired with. Pairing by code works as before. |
+| `--web`, `--web-port <port>`, `--web-url <address>` | Also serve each build as a web page on this Mac, on this port (48174 by default), reached from a device at this HTTPS address. |
+
+### `remote service` and `remote status`
+
+```shell
+axe remote service start server
+axe remote service stop server
+axe remote status --json
+```
+
+Run the host in the background and say what it is doing. See [Background Services](/docs/remote-services). `axe remote service start bridge` is the Mac's side of [Developer VPN](/docs/developer-vpn).
 
 ### `remote mirror`
 
@@ -211,6 +252,9 @@ The host prints one JSON line for each event. Every value is a string. An event 
 | `unresponsive`, `responsive` | The simulator on screen stopped answering, or answers again. |
 | `macBusy`, `macNotBusy` | The Mac has been overloaded for ten seconds, or has been quiet for ten. |
 | `buildsChanged`, `installRequested` | The builds on offer changed, or a build reached a device and was handed to iOS. |
+| `buildPassedOn` | Someone using AXe for Mac sent a build to the devices connected to this Mac. `to` names them. |
+| `pairRequest` | A device nearby chose this Mac to pair with and is waiting for a code. `name` says which. |
+| `web` | The builds' web pages are being served, on this `port`. |
 | `refused` | A device that is not paired tried to connect and was refused. |
 | `unpaired` | A connected device was removed with `remote unpair`. |
 | `warning` | Something the host can work around. `code` names it and `message` explains it. See [Local Network permission](#local-network-permission). |
@@ -239,9 +283,14 @@ To fix it, allow your terminal app in System Settings > Privacy & Security > Loc
 - **End-to-end encryption.** The connection is QUIC, through the open-source iroh library, and is encrypted from end to end. A relay forwards encrypted packets and cannot read the video, the touches or a build.
 - **Host identity.** The host ID is the public half of a key that AXe creates on first use and keeps in `~/Library/Application Support/AXe/mirror/host.key`, readable by your user alone. AXe never replaces an existing key, because a new key would unpair every device.
 - **Unpairing.** Run `axe remote devices` to see what is paired, then `axe remote unpair <name or ID>`. The device loses its access at once, including a session it has open.
+- **Nearby pairing.** A running host announces the Mac's name on your local network and nothing else. A device that finds it still needs the code. `--no-nearby` announces nothing.
+- **Developer VPN.** It has keys of its own and is off until you turn it on. What it can reach, and who can use it, is set out in [Developer VPN](/docs/developer-vpn#is-it-safe).
 
 ## Related
 
+- [AXe for Mac](/docs/axe-for-mac)
+- [Background Services](/docs/remote-services)
+- [Developer VPN](/docs/developer-vpn)
 - [AXe Mirror support](/mirror/support)
 - [AXe Mirror privacy policy](/mirror/privacy)
 - [iPhone Duo](/docs/iphone-duo)

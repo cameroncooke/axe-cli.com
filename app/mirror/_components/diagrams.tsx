@@ -252,3 +252,136 @@ export function PairingDiagram() {
     </svg>
   )
 }
+
+const VIOLET = "#A78BFA"
+
+/** What travels between the Mac and the device: simulators, builds, and Xcode's own connection. */
+export function HowItWorksDiagram() {
+  const lanes = [
+    { y: 92, color: CYAN, title: "Simulators", sub: "the picture one way, your touches the other", both: true, dashed: false },
+    { y: 172, color: CYAN, title: "Builds", sub: "your own app, ready to install", both: false, dashed: false },
+    { y: 252, color: VIOLET, title: "Developer VPN · beta", sub: "Xcode, reaching the phone itself. Off until you turn it on", both: true, dashed: true },
+  ]
+  return (
+    <svg viewBox="0 0 760 360" role="img" aria-labelledby="how-title how-desc" className="w-full h-auto">
+      <title id="how-title">How AXe Mirror works</title>
+      <desc id="how-desc">
+        Your Mac, running AXe for Mac or axe remote, and your iPhone or iPad, running AXe Mirror, are paired once. Three
+        things then travel between them: a simulator&apos;s picture and your touches, builds of your own app, and, if you
+        turn on Developer VPN, Xcode&apos;s connection to the phone.
+      </desc>
+      {lanes.map((lane) => (
+        <g key={lane.title}>
+          <path
+            d={`M196 ${lane.y} H 596`}
+            fill="none"
+            stroke={lane.color}
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeDasharray={lane.dashed ? "3 9" : undefined}
+          />
+          <path d={`M596 ${lane.y}l-12 -7v14z`} fill={lane.color} />
+          {lane.both ? <path d={`M196 ${lane.y}l12 -7v14z`} fill={lane.color} /> : null}
+          <text x="396" y={lane.y - 14} textAnchor="middle" fontFamily={FONT} fontSize="16" fontWeight="500" fill={lane.color === CYAN ? CYAN_LIGHT : VIOLET}>
+            {lane.title}
+          </text>
+          <text x="396" y={lane.y + 24} textAnchor="middle" fontFamily={FONT} fontSize="12.5" fill={SUB}>
+            {lane.sub}
+          </text>
+        </g>
+      ))}
+
+      <Laptop x={14} y={112} />
+      <text x="94" y="244" textAnchor="middle" fontFamily={FONT} fontSize="17" fontWeight="500" fill={TEXT}>
+        Your Mac
+      </text>
+      <text x="94" y="264" textAnchor="middle" fontFamily={FONT} fontSize="12.5" fill={SUB}>
+        AXe for Mac
+      </text>
+      <text x="94" y="282" textAnchor="middle" fontFamily={MONO} fontSize="12" fill={MUTED}>
+        or axe remote
+      </text>
+
+      <Phone x={636} y={102} />
+      <text x="667" y="244" textAnchor="middle" fontFamily={FONT} fontSize="17" fontWeight="500" fill={TEXT}>
+        Your device
+      </text>
+      <text x="667" y="264" textAnchor="middle" fontFamily={FONT} fontSize="12.5" fill={SUB}>
+        AXe Mirror
+      </text>
+
+      <text x="380" y="330" textAnchor="middle" fontFamily={FONT} fontSize="13" fill={MUTED}>
+        Paired once, with a code. Encrypted from end to end, and direct whenever the networks allow.
+      </text>
+    </svg>
+  )
+}
+
+function Pill({ x, y, w, label, color = LINE, text = TEXT }: { x: number; y: number; w: number; label: string; color?: string; text?: string }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <rect width={w} height="38" rx="10" fill="#0C1017" stroke={color} strokeWidth="1.5" />
+      <text x={w / 2} y="24" textAnchor="middle" fontFamily={FONT} fontSize="13.5" fontWeight="500" fill={text}>
+        {label}
+      </text>
+    </g>
+  )
+}
+
+/** The Developer VPN: Xcode on the Mac reaches the phone's developer services, and nothing else uses the tunnel. */
+export function TunnelDiagram() {
+  return (
+    <svg viewBox="0 0 760 330" role="img" aria-labelledby="tun-title tun-desc" className="w-full h-auto">
+      <title id="tun-title">How the Developer VPN works</title>
+      <desc id="tun-desc">
+        On your Mac, Xcode talks to the Wireless Bridge. On your iPhone, the Developer VPN in AXe Mirror talks to the
+        phone&apos;s developer services. An encrypted tunnel joins the two, and only those two devices can use it. Every
+        other app on the phone reaches the internet as usual, outside the tunnel.
+      </desc>
+
+      {/* The Mac */}
+      <rect x="8" y="24" width="226" height="180" rx="16" fill={PANEL} stroke={LINE} />
+      <text x="28" y="54" fontFamily={FONT} fontSize="16" fontWeight="500" fill={TEXT}>
+        Your Mac
+      </text>
+      <Pill x={28} y={72} w={186} label="Xcode" />
+      <path d="M121 112v22m-5 -6l5 6l5 -6" fill="none" stroke={SUB} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <Pill x={28} y={138} w={186} label="Wireless Bridge" color={CYAN} text={CYAN_LIGHT} />
+
+      {/* The iPhone */}
+      <rect x="526" y="24" width="226" height="282" rx="16" fill={PANEL} stroke={LINE} />
+      <text x="546" y="54" fontFamily={FONT} fontSize="16" fontWeight="500" fill={TEXT}>
+        Your iPhone
+      </text>
+      <Pill x={546} y={72} w={186} label="Developer services" />
+      <path d="M639 134v-22m-5 6l5 -6l5 6" fill="none" stroke={SUB} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <Pill x={546} y={138} w={186} label="Developer VPN" color={CYAN} text={CYAN_LIGHT} />
+      <line x1="546" y1="204" x2="732" y2="204" stroke={LINE} />
+      <Pill x={546} y={226} w={186} label="Every other app" />
+      <text x="639" y="288" textAnchor="middle" fontFamily={FONT} fontSize="11.5" fill={MUTED}>
+        Safari, Mail, your bank
+      </text>
+
+      {/* The tunnel */}
+      <path d="M214 157 H 546" fill="none" stroke={CYAN} strokeWidth="9" strokeLinecap="round" opacity="0.18" />
+      <path d="M214 157 H 546" fill="none" stroke={CYAN} strokeWidth="2.5" strokeLinecap="round" />
+      <Lock x={380} y={157} />
+      <text x="380" y="124" textAnchor="middle" fontFamily={FONT} fontSize="15" fontWeight="500" fill={CYAN}>
+        Encrypted tunnel
+      </text>
+      <text x="380" y="194" textAnchor="middle" fontFamily={FONT} fontSize="12.5" fill={SUB}>
+        these two devices, and nobody else
+      </text>
+
+      {/* Everything else stays out of it */}
+      <path d="M546 245 H 330" fill="none" stroke={SUB} strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" />
+      <path d="M330 245l12 -7v14z" fill={SUB} />
+      <text x="212" y="241" textAnchor="middle" fontFamily={FONT} fontSize="15" fontWeight="500" fill={TEXT}>
+        The internet, as usual
+      </text>
+      <text x="212" y="261" textAnchor="middle" fontFamily={FONT} fontSize="12.5" fill={SUB}>
+        never through the tunnel or your Mac
+      </text>
+    </svg>
+  )
+}

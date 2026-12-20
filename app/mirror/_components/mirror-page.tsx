@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 import { ToolShell } from "../../_components/tool-page"
 
-export { APP_STORE_URL, ISSUES_URL } from "../../_components/tool-page"
+export { APP_STORE_URL, ISSUES_URL, MAC_APP_URL } from "../../_components/tool-page"
 
 const PROSE = [
   "text-axe-text-secondary leading-relaxed",

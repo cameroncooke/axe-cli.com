@@ -2,14 +2,14 @@ import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { ConnectionDiagram, PairingDiagram, VisibilityDiagram } from "./_components/diagrams"
+import { ConnectionDiagram, HowItWorksDiagram, PairingDiagram, TunnelDiagram, VisibilityDiagram } from "./_components/diagrams"
 import { ToolFilm } from "../_components/media"
 import { Card, Code, Command, OtherTools, Section, Step } from "../_components/tool-page"
-import { APP_STORE_URL, ISSUES_URL, MirrorShell } from "./_components/mirror-page"
+import { APP_STORE_URL, ISSUES_URL, MAC_APP_URL, MirrorShell } from "./_components/mirror-page"
 
 const TITLE = "AXe Mirror - your iOS Simulator and your builds, on your iPhone or iPad"
 const DESCRIPTION =
-  "AXe Mirror is a free companion app for the AXe command-line tool. It shows an iOS Simulator running on your Mac on an iPhone or iPad and sends your touches back, so you can watch and steer your coding agent's work from anywhere. It also installs your own builds on the device in your hand."
+  "AXe Mirror is a free companion app for AXe. It shows an iOS Simulator running on your Mac on an iPhone or iPad and sends your touches back, so you can watch and steer your coding agent's work from anywhere. It installs your own builds on the device in your hand, and its Developer VPN keeps Xcode connected to that device when you leave home."
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -107,9 +107,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: "Can somebody else connect to my Mac?",
     a: (
       <>
-        Only a device you have paired can connect. Pairing needs a code from <Code>axe remote pair</Code>, which works once
-        and for ten minutes. Any other device is refused before any picture or touch is exchanged. Run{" "}
-        <Code>axe remote devices</Code> to see what is paired and <Code>axe remote unpair</Code> to remove a device.
+        Only a device you have paired can connect. Pairing needs a code from your Mac, which works once and for ten
+        minutes. Any other device is refused before any picture or touch is exchanged. AXe for Mac lists what is paired
+        in Settings, and <Code>axe remote devices</Code> and <Code>axe remote unpair</Code> do the same in a terminal.
       </>
     ),
   },
@@ -127,8 +127,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: "Does it work when I am away from home?",
     a: (
       <>
-        Yes, on Wi-Fi or mobile data. Your Mac has to be awake and online with <Code>axe remote</Code> running. Nothing on
-        your router needs setting up: there are no ports to open and no VPN to install.
+        Yes, on Wi-Fi or mobile data. Your Mac has to be awake and online with AXe Server on, or <Code>axe remote</Code>{" "}
+        running. Nothing on your router needs setting up: there are no ports to open, and mirroring and installing builds
+        need no VPN.
       </>
     ),
   },
@@ -149,14 +150,68 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: "What do I need?",
     a: (
       <>
-        An Apple silicon Mac running macOS 14.5 or later, with <Link href="/docs/installation">AXe</Link> and Xcode&apos;s
-        Simulator, and an iPhone or iPad running iOS or iPadOS 17.5 or later. Intel Macs are not supported.
+        An Apple silicon Mac running macOS 14.5 or later, with <a href={MAC_APP_URL}>AXe for Mac</a> or{" "}
+        <Link href="/docs/installation">the <Code>axe</Code> command</Link>, and Xcode&apos;s Simulator. And an iPhone or
+        iPad running iOS or iPadOS 17.5 or later. Intel Macs are not supported.
       </>
     ),
   },
   {
     q: "Does it mirror a real iPhone, or my Mac's screen?",
-    a: "No. It mirrors iOS Simulators running on your Mac.",
+    a: "No. It mirrors iOS Simulators running on your Mac. The Developer VPN goes the other way: it lets Xcode on your Mac reach your real iPhone, to install and debug on it.",
+  },
+  {
+    q: "Do I need the command line?",
+    a: (
+      <>
+        No. <a href={MAC_APP_URL}>AXe for Mac</a> is a menu bar app with a switch for each service and a Pair a Device
+        button. It has its own copy of <Code>axe</Code> inside. The <Code>axe remote</Code> commands do the same things,
+        for a Mac with no screen, a script or an agent. See the{" "}
+        <Link href="/docs/axe-for-mac">AXe for Mac guide</Link>.
+      </>
+    ),
+  },
+  {
+    q: "What is the Developer VPN, and do I have to use it?",
+    a: (
+      <>
+        It keeps Xcode connected to your iPhone after it has left your network, so your Mac can still build, run and
+        debug on it. It is in beta, it is off until you turn it on for a Mac, and nothing else in the app needs it. If
+        you never open it, nothing about your phone changes.
+      </>
+    ),
+  },
+  {
+    q: "Does the Developer VPN send my browsing through my Mac?",
+    a: (
+      <>
+        No. The tunnel has one route: your Mac&apos;s end of it. It is not your phone&apos;s default route and it does not
+        touch your DNS, so Safari, Mail and every other app use the internet exactly as they did before. Nothing of
+        yours passes through your Mac or through any server of AXe&apos;s.
+      </>
+    ),
+  },
+  {
+    q: "Who can reach my phone through the Developer VPN?",
+    a: (
+      <>
+        Only the Mac you paired, and only while you have the VPN on. Pairing swaps public keys: your phone connects to
+        that Mac&apos;s key and no other, and the Mac accepts your phone&apos;s key and no other. Anyone else is refused
+        before anything is exchanged. Through it, that Mac can do what it can do to your phone on your own Wi-Fi: with
+        Xcode&apos;s trust, install apps, read device information and debug your builds. So connect only to a Mac that is
+        yours. The <Link href="/docs/developer-vpn#is-it-safe">documentation</Link> sets it out in full.
+      </>
+    ),
+  },
+  {
+    q: "Is it a VPN service? Is there a company in the middle?",
+    a: (
+      <>
+        No. Nobody runs a VPN server for you. The tunnel is between two devices you own, encrypted from end to end.
+        When they cannot connect directly, a relay forwards the encrypted packets, which it cannot read. There is no
+        account and nothing to subscribe to.
+      </>
+    ),
   },
   {
     q: "Can it put my own app on my phone?",
@@ -254,13 +309,83 @@ export default function MirrorLandingPage() {
       </Section>
 
       <Section
+        id="features"
+        eyebrow="What it does"
+        title="Everything you need to carry on away from your desk"
+        intro="One free app, paired once with your Mac."
+      >
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <Card title="Any simulator on your Mac">
+            Choose one from the list, boot one that is shut down, or create a new one from your phone. The app shows its
+            ID to copy, so you can tell your agent which one to use.
+          </Card>
+          <Card title="Beside your agent">
+            On an iPhone Duo or an iPad, keep your agent&apos;s app on one half of the screen and AXe Mirror on the other.
+            Ask for a change and watch it happen.
+          </Card>
+          <Card title="Your builds, installed">
+            When the simulator looks right, hold the real thing. Your Mac builds the app and signs it for your devices,
+            and you tap Install. <Link href="/builds" className="text-axe-cyan hover:text-axe-cyan-light">More on Builds</Link>.
+          </Card>
+          <Card title="A Duo that folds">
+            An iPhone Duo simulator is shown on whichever screen is lit, and you fold it with your fingers. The
+            simulator&apos;s hinge follows.
+          </Card>
+          <Card title="Pairs in a moment">
+            The app lists the Macs near you. Choose yours, type the code it shows, and you are paired. Or scan the code.
+            You do it once.
+          </Card>
+          <Card title="Developer VPN, in beta">
+            Keeps Xcode connected to your iPhone when you leave home, so your Mac can still install and debug on the
+            phone in your pocket. Off until you turn it on.{" "}
+            <a href="#developer-vpn" className="text-axe-cyan hover:text-axe-cyan-light">
+              How it works
+            </a>
+            .
+          </Card>
+        </div>
+      </Section>
+
+      <Section
+        id="how-it-works"
+        eyebrow="How it works"
+        title="Your Mac does the work. Your phone is the window."
+        intro="Nothing moves to the cloud. Your project, your simulators and your agent stay on your Mac, and the app reaches them over a connection that only your own devices can use."
+      >
+        <div className="rounded-2xl border border-axe-dark-600/50 bg-axe-dark-200/40 p-4 sm:p-8">
+          <HowItWorksDiagram />
+        </div>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <Card title="On your Mac">
+            <a href={MAC_APP_URL} className="text-axe-cyan hover:text-axe-cyan-light">
+              AXe for Mac
+            </a>{" "}
+            sits in the menu bar with a switch for each service, and says who is connected and what they are doing. On a
+            Mac with no screen, or in a script, <Code>axe remote</Code> does the same.
+          </Card>
+          <Card title="Paired once">
+            Your Mac shows a code, the app reads it, and the two swap public keys. From then on they recognise each
+            other, and nothing else can connect.
+          </Card>
+          <Card title="On your iPhone or iPad">
+            AXe Mirror shows each Mac you have paired. Open one for its simulators and builds. The simulator&apos;s picture
+            arrives as video, and your touches go back to it.
+          </Card>
+        </div>
+      </Section>
+
+      <Section
         id="get-started"
         eyebrow="Get started"
         title="Set up in three steps"
         intro={
           <>
-            You need an Apple silicon Mac with <Link href="/docs/installation" className="text-axe-cyan hover:text-axe-cyan-light">AXe</Link>{" "}
-            installed, and an iPhone or iPad.
+            You need an Apple silicon Mac with{" "}
+            <a href={MAC_APP_URL} className="text-axe-cyan hover:text-axe-cyan-light">
+              AXe for Mac
+            </a>{" "}
+            or the <Link href="/docs/installation" className="text-axe-cyan hover:text-axe-cyan-light">axe command</Link>,
+            and an iPhone or iPad. The commands are shown here; the app has a button for each.
           </>
         }
       >
@@ -280,21 +405,29 @@ export default function MirrorLandingPage() {
           </Step>
 
           <Step n={2} title="Pair it with your Mac, once" picture={<PairingTerminal />}>
-            <p>On your Mac, run the pairing command. It prints a QR code and a ten-character code.</p>
+            <p>
+              In AXe for Mac, choose <strong className="font-medium text-axe-text-primary">Pair a Device</strong>. Or run the
+              pairing command. Either shows a QR code and a ten-character code.
+            </p>
             <Command>axe remote pair</Command>
             <p>
               In the app, tap <strong className="font-medium text-axe-text-primary">Pair with your Mac</strong> and scan the QR
-              code, or type the code. The code works once, and for ten minutes. After that your device stays paired until
-              you remove it.
+              code, or type the code. On the same Wi-Fi, the app also lists the Macs near you: choose yours and type the
+              code it shows. A code works once, and for ten minutes. After that your device stays paired until you remove
+              it.
             </p>
           </Step>
 
           <Step n={3} title="Mirror a simulator" picture={<Shot src="/mirror/app-stream.jpg" alt="AXe Mirror showing a simulator live, with Home, app switcher and Lock buttons." />}>
-            <p>Start the host, then tap your Mac&apos;s name in the app and choose a simulator.</p>
+            <p>
+              Turn on <strong className="font-medium text-axe-text-primary">AXe Server</strong> in AXe for Mac, or start the
+              host in a terminal. Then tap your Mac&apos;s name in the app and choose a simulator.
+            </p>
             <Command>axe remote</Command>
             <p>
               To show one simulator only, such as the one your agent uses, run{" "}
-              <Code>{'axe remote mirror --udid "$UDID"'}</Code> instead. <Code>Ctrl+C</Code> stops hosting.
+              <Code>{'axe remote mirror --udid "$UDID"'}</Code> instead. <Code>Ctrl+C</Code> stops hosting, and{" "}
+              <Code>axe remote service start server</Code> leaves it running in the background.
             </p>
           </Step>
         </div>
@@ -317,6 +450,72 @@ export default function MirrorLandingPage() {
           </p>
           <p className="mt-3 text-sm text-axe-cyan group-hover:text-axe-cyan-light">How Builds works →</p>
         </Link>
+      </Section>
+
+      <Section
+        id="developer-vpn"
+        eyebrow="Developer VPN · beta"
+        title="Leave the house. Xcode comes with you."
+        intro="Xcode can build, run and debug on your iPhone without a cable, but only while the phone is on your Mac's network. Developer VPN keeps that connection when you walk out of the door, so the Mac at home can still put a new build on the phone in your pocket."
+      >
+        <div className="rounded-2xl border border-axe-dark-600/50 bg-axe-dark-200/40 p-4 sm:p-8">
+          <TunnelDiagram />
+        </div>
+        <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <Card title="1. Turn on the bridge">
+            On your Mac, turn on Wireless Bridge in AXe for Mac. It checks that the phone is paired, that Xcode trusts
+            it, and that it has seen it on your Wi-Fi.
+          </Card>
+          <Card title="2. Connect the VPN">
+            In AXe Mirror, tap Developer VPN on your Mac&apos;s card, then Connect VPN. iOS asks you first, the first time.
+          </Card>
+          <Card title="3. Go">
+            When your Mac says Xcode is connected, leave. On another Wi-Fi or on mobile data, the phone stays in
+            Xcode&apos;s list of devices.
+          </Card>
+        </div>
+
+        <h3 className="mt-14 text-2xl font-bold tracking-tight text-white">Is it safe to turn on?</h3>
+        <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">
+          A VPN is a serious thing to switch on, and you should know exactly what this one does. It is not a VPN
+          service. It is a private line between two devices you own.
+        </p>
+        <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <Card title="It carries one thing">
+            The tunnel has a single route: your Mac&apos;s end of it. It is not your phone&apos;s default route and it does not
+            touch your DNS. Your browsing, your mail and every other app go out exactly as before, and never through
+            your Mac.
+          </Card>
+          <Card title="Only your Mac is at the other end">
+            Pairing swaps public keys. Your phone connects to that Mac&apos;s key and no other, and the Mac accepts your
+            phone&apos;s key and no other. There is no password to guess and no account to break into.
+          </Card>
+          <Card title="Nobody in the middle">
+            It is encrypted from end to end, with keys of its own. No company runs a server for it. A relay, when one is
+            needed, forwards packets it cannot read.
+          </Card>
+          <Card title="Off until you say so">
+            Pairing does not start it and mirroring does not start it. iOS asks before the configuration is added. You
+            can disconnect in the app or in Settings at any time, and Forget This Mac removes it.
+          </Card>
+          <Card title="Xcode still has to be trusted">
+            The tunnel gives Xcode a path to your phone, not permission. Your phone must already trust that Mac, as it
+            does when you plug it in.
+          </Card>
+          <Card title="What your Mac can then do">
+            What it can do on your own Wi-Fi: with that trust, install apps, read device information and debug your
+            builds. So connect only to a Mac that is yours.
+          </Card>
+        </div>
+        <p className="mt-6 text-axe-text-secondary">
+          It is a beta. Setting it up takes a short dance with the phone&apos;s Wi-Fi, it serves one iPhone at a time, and a
+          connection that drops may need your home Wi-Fi again. iOS runs one VPN at a time, so connecting it can
+          disconnect another. The{" "}
+          <Link href="/docs/developer-vpn" className="text-axe-cyan hover:text-axe-cyan-light">
+            Developer VPN guide
+          </Link>{" "}
+          has the steps and the limits.
+        </p>
       </Section>
 
       <Section
@@ -373,6 +572,18 @@ export default function MirrorLandingPage() {
             <Code>axe remote</Code> sends the screen of the simulator you open and the builds you publish, while you run
             it. It never sends your Mac&apos;s screen, your files or your code. The camera is used only to scan the pairing code, and its images stay on the device.
           </Card>
+          <Card title="Found nearby, not paired nearby">
+            A Mac that is sharing announces its name on your own network, so the app can list it. That is all it
+            announces, and being found pairs nothing: the code still does. You can turn it off on the Mac.
+          </Card>
+          <Card title="A VPN that is only yours">
+            Developer VPN is separate from mirroring, with its own keys, and off until you turn it on. It carries
+            traffic between your phone and your Mac and nothing else.{" "}
+            <a href="#developer-vpn" className="text-axe-cyan hover:text-axe-cyan-light">
+              What it does, exactly
+            </a>
+            .
+          </Card>
         </div>
         <div className="mt-8 rounded-2xl border border-axe-dark-600/50 bg-axe-dark-200/40 p-4 sm:p-8">
           <PairingDiagram />
@@ -393,16 +604,20 @@ export default function MirrorLandingPage() {
       <Section id="requirements" eyebrow="What you need" title="Requirements">
         <div className="grid gap-5 md:grid-cols-2">
           <Card title="On your Mac">
-            Apple silicon and macOS 14.5 or later, with{" "}
+            Apple silicon and macOS 14.5 or later, with Xcode&apos;s Simulator and either{" "}
+            <a href={MAC_APP_URL} className="text-axe-cyan hover:text-axe-cyan-light">
+              AXe for Mac
+            </a>
+            , a menu bar app, or the{" "}
             <Link href="/docs/installation" className="text-axe-cyan hover:text-axe-cyan-light">
-              AXe 2.2 or later
-            </Link>{" "}
-            and Xcode&apos;s Simulator.
+              axe command
+            </Link>
+            , 2.2 or later. Both are free, and they work together.
             <Command>brew install cameroncooke/axe/axe</Command>
           </Card>
           <Card title="On your iPhone or iPad">
             iOS or iPadOS 17.5 or later, with the AXe Mirror app. On an iPhone Duo or an iPad it runs beside your
-            agent&apos;s app in split screen.
+            agent&apos;s app in split screen. Developer VPN needs version 1.3 of the app.
             <div className="mt-4">
               <AppStoreBadge />
             </div>
