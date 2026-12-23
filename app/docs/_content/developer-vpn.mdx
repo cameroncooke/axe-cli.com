@@ -1,12 +1,12 @@
 <PageHeader
   breadcrumbs={["Docs", "Remote", "Developer VPN"]}
   title="Developer VPN"
-  lede="Keep Xcode connected to your iPhone after it has left your network. Developer VPN is the iPhone's side, inside AXe Mirror, and the Wireless Bridge is the Mac's. Together they let Xcode build, run and debug on a phone that is on another Wi-Fi or on mobile data."
+  lede="Let Xcode on a Mac build, run and debug on an iPhone or iPad that is somewhere else. Developer VPN is the device's side, inside AXe Mirror, and the Wireless Bridge is the Mac's. The Mac can be the one at home while you are out, or a cloud Mac that has never seen your device."
   meta={["Beta", "AXe Mirror 1.3 or later", "Off until you turn it on"]}
 />
 
 <Callout variant="warn" title="This is a beta">
-It works, and it is rough. Setting it up takes a short dance with the phone's Wi-Fi, a connection that drops may need your home Wi-Fi again, and it serves one iPhone at a time. Mirror and installing builds never need it. If it is not for you yet, leave it off and nothing changes.
+It works, and it has limits: it serves one device at a time, and a device on mobile data alone will not start a new connection with Xcode, only keep one it has. Mirror and installing builds never need it. If it is not for you yet, leave it off and nothing changes.
 </Callout>
 
 ## What it is for
@@ -14,6 +14,8 @@ It works, and it is rough. Setting it up takes a short dance with the phone's Wi
 Xcode can build, run and debug on an iPhone without a cable, but only while the phone is on the same network as the Mac. Walk out of the door and the device goes from Xcode's list.
 
 With the bridge on and Developer VPN connected, it stays. Your Mac at home, and the agent working on it, can install a new build on the phone in your pocket, read its console and attach the debugger. So can [`axe`'s device commands](/docs/physical-devices).
+
+The Mac does not have to be yours at home. A cloud Mac started from an image has no devices and nobody at its screen. Install `axe` on it, start the two services, pair from AXe Mirror, and Xcode there can use the phone in your hand: see [A cloud Mac](#a-cloud-mac).
 
 It is a separate thing from Mirror. Mirror shows your Mac's simulators on your phone. Developer VPN lets your Mac reach your phone. A Mac's screen in the app has a section for each, beside its apps, and turning one on never starts the other.
 
@@ -27,31 +29,58 @@ There are three parts.
 | Wireless Bridge | The Mac, in AXe for Mac or `axe remote service` | Tells Xcode the iPhone is still there, and passes Xcode's connection through the tunnel. |
 | The connection | Between them | Encrypted from end to end. Direct when the two networks allow it, and through AXe's relay when they do not, the same as Mirror. |
 
-Xcode does not know anything has changed. It finds the iPhone where it expects to, and it still checks that the iPhone trusts this Mac, as it does on your own Wi-Fi. AXe carries Xcode's connection; it does not replace Apple's pairing.
+Xcode does not know anything has changed. It finds the iPhone where it expects to, and it still checks that the iPhone trusts this Mac, as it does on your own Wi-Fi. AXe carries Xcode's connection; it does not replace Apple's pairing. If the two have never been paired, AXe carries that too: see [Pairing with Xcode](#pairing-with-xcode).
 
 ## What you need
 
-- **An iPhone with AXe Mirror 1.3 or later**, paired with the Mac from that version. Pairing is when the two swap the VPN's keys, so a device paired from an older app, or with an older AXe on the Mac, has to be paired again.
-- **The same iPhone trusted by Xcode on that Mac**, with Developer Mode on. Connect it with a cable once and trust the Mac, if you never have.
-- **[AXe for Mac](/docs/axe-for-mac) on the Mac.** The Wireless Bridge is inside it. An `axe` installed alone, from Homebrew, does not include the bridge.
-- **Both on the same Wi-Fi to begin with.** The bridge has to see the phone on your network once, and the handover happens there.
+- **An iPhone or iPad with AXe Mirror 1.3 or later**, with Developer Mode on, paired with the Mac in the app. A device you paired with an older version needs no pairing again: connect to the Mac once from 1.3.
+- **AXe 2.4 or later on an Apple silicon Mac with Xcode.** The Wireless Bridge comes with [AXe for Mac](/docs/axe-for-mac) and with `axe` from Homebrew alike.
+- **Any internet connection on both.** The device never has to be on the Mac's network, and never has to be plugged into it.
 
 ## Set it up
 
-1. **Pair.** In AXe for Mac choose Pair a Device, or run `axe remote pair`, and scan the code in AXe Mirror. If the phone is already paired from an older version, pair it again.
-2. **Turn on the bridge.** In AXe for Mac, turn on Wireless Bridge. If something is missing, the app lists what:
-
-   <img src="/docs/mac/bridge-setup.png" alt="The bridge's check-list: paired with AXe Mirror, Developer VPN set up in AXe Mirror, trusted by Xcode on this Mac, and seen on this Wi-Fi." width={460} />
-
+1. **Pair with AXe Mirror.** In AXe for Mac choose Pair a Device, or run `axe remote pair`, and scan the code in AXe Mirror.
+2. **Turn on the bridge.** In AXe for Mac, turn on Wireless Bridge, or run `axe remote service start bridge`. If something is missing, the app lists what.
 3. **Connect the VPN.** In AXe Mirror, tap **Connect** on the Mac's card, then **Developer VPN**, then **Connect VPN**. The first time, iOS asks whether AXe Mirror may add a VPN configuration.
-4. **Follow the Mac.** The bridge now takes Xcode's connection over, and it says what it needs as it goes. It asks you to unplug the phone and turn its Wi-Fi off for a moment, then to turn it back on. The menu in AXe for Mac, and `axe remote status`, show each step.
-5. **Wait for Connected.** When the bridge says Xcode is connected to the iPhone, and stays connected when it leaves this Wi-Fi, you can go.
+4. **Pair with Xcode, if you never have.** A device Xcode on that Mac already trusts skips this. Otherwise the app says so, and you pair from the device's Settings: see below. It happens once.
+5. **Wait for Xcode connected.** The app's list goes from **VPN connected** to **Xcode connects** to **Go anywhere**. On any Wi-Fi network, a hotspot included, there is nothing for you to do.
 
-The VPN stays on when you close AXe Mirror. Check Xcode on the Mac, not the app, to confirm the device is there: the VPN being connected and Xcode having a working connection are two separate things.
+The app adds a step for you only when the Mac knows one is needed: to join a Wi-Fi network if the device is on mobile data alone, or to unplug the device or turn its Wi-Fi off for a minute if Xcode still reaches it directly on the Mac's own network and has to let go of that first.
+
+The VPN stays on when you close AXe Mirror. **Xcode connected** is said only after the Mac has read something from the device through the VPN, so it means what it says.
+
+## Pairing with Xcode
+
+Xcode will not use a device until the two have been paired, which is normally done with a cable, or from a window in Xcode with both on one network. A Mac you have only ever reached over SSH has neither.
+
+So AXe lets you do Apple's pairing from the device, over the VPN:
+
+1. With the VPN connected, AXe Mirror says **Pair this device with Xcode**.
+2. On the device, open **Settings › Privacy & Security › Developer Mode**. The Mac is listed under Other Devices. Tap it and enter the device's passcode.
+3. The Mac makes a six-digit code. It would be in a window on the Mac's screen; AXe shows it in AXe Mirror, in a notification on the device, in AXe for Mac's menu and in `axe remote status`. Type it in Settings.
+4. Xcode connects by itself, and the device is in its list from then on.
+
+<img src="/docs/mac/menu-pair-code.png" alt="The AXe menu while a device is pairing with Xcode: the Wireless Bridge row says Enter the code, with the six digits to type on the device." width={348} />
+
+This is Apple's pairing, between Apple's own services on the two devices. AXe carries their conversation through the VPN and adds nothing to it: it makes no trust of its own, keeps no pairing record and never sees a key. The Mac can be paired with only while your device's VPN is connected and Xcode does not know the device yet, and the listing in Settings exists only on your device.
+
+## A cloud Mac
+
+A Mac in a data centre, or a virtual machine started from an image, has nobody at it and no devices. Everything here works from the command line, so you, or the agent driving that Mac, can set it up from nothing:
+
+```shell
+brew install cameroncooke/axe/axe
+axe remote service start server   # the host, in the background
+axe remote pair                   # prints a one-time code: type it in AXe Mirror
+axe remote service start bridge   # once the device has paired
+axe remote status --watch         # each step, and the pairing code when there is one
+```
+
+Then connect Developer VPN in AXe Mirror and pair with Xcode from Settings, as above. `axe remote status --json` gives the code to a script as `bridge.xcodePairing.code`, and `bridge.state` reaches `ready` when Xcode has the device.
+
+Both services are started again if they stop by themselves. They do not come back after the Mac restarts: run the two `start` commands again.
 
 ### From the command line
-
-The bridge is in the `axe` inside AXe for Mac, at `/Applications/AXe.app/Contents/Resources/axe/axe`. Run that one for these commands: an `axe` from Homebrew answers that it does not include the bridge.
 
 ```shell
 axe remote service setup bridge     # what the bridge needs, and what is missing
@@ -60,17 +89,18 @@ axe remote status --watch           # each step, as it happens
 axe remote service stop bridge
 ```
 
-With one paired iPhone that Xcode knows, the bridge works out which device and network to use. Otherwise say which:
+With one paired device, the bridge works out which device and network to use. Otherwise say which:
 
 | Option | Meaning |
 |--------|---------|
 | `--viewer <name or ID>` | The paired iPhone, as `axe remote devices` lists it. |
 | `--udid <UDID>` | The iPhone's hardware UDID, as Xcode knows it. |
 | `--lan <interface>` | The Mac's Wi-Fi or Ethernet interface the phone is on, such as `en0`. |
-| `--capture` | On `setup`: look for the iPhone on this Mac's Wi-Fi now. Takes up to a minute. |
+| `--no-restart` | On `start`: leave the service stopped if it stops by itself. |
+| `--capture` | On `setup`: look for the iPhone on this Mac's Wi-Fi now. Takes up to a minute. Only an AXe Mirror older than 1.3 needs it. |
 | `--json` | On `setup`: print the result as one JSON object. |
 
-What you choose is remembered. `axe remote capture --udid "$DEVICE_UDID"` saves where Xcode finds the iPhone on your Wi-Fi again, for after the phone has been restored or renamed.
+What you choose is remembered.
 
 To check the device once you are away:
 
@@ -88,7 +118,7 @@ A VPN is a serious thing to turn on, so here is exactly what this one does.
 - **It is encrypted from end to end.** The connection is QUIC, through the open-source [iroh](https://github.com/n0-computer/iroh) library, with keys that are separate from Mirror's. When it goes through a relay, the relay forwards encrypted packets: it sees the two IP addresses and public IDs, and cannot read what is inside.
 - **It is yours, not a service.** Nobody runs a VPN server for you and no company sits in the middle. The tunnel is between two devices you own. AXe's relay helps them find each other and forwards packets when they cannot connect directly.
 - **It is off until you turn it on, for one Mac.** Pairing never starts it and Mirror never starts it. iOS asks before the configuration is added, and shows the VPN as connected in Settings while it is on.
-- **Apple's own check still applies.** Xcode can do nothing with a phone that has not trusted that Mac. The tunnel gives Xcode a path to the phone; it does not give it permission.
+- **Apple's own check still applies.** Xcode can do nothing with a phone that has not trusted that Mac. The tunnel gives Xcode a path to the phone; it does not give it permission. Giving it takes you, the device in your hand, its passcode and a code, whether you pair with a cable or [over the VPN](#pairing-with-xcode).
 
 <Callout variant="warn" title="What your Mac can reach">
 While the VPN is on, programs running as you on that Mac can open connections to this iPhone, as they could if it were on the same Wi-Fi. A Mac the phone trusts for development can then install apps on it, read information about it and debug your builds. So connect only to a Mac that is yours, and that you would plug the phone into.
@@ -125,7 +155,7 @@ The Mac and the app tell each other their version and what they can do, when the
 | The screen says | What to do |
 |-----------------|------------|
 | "… runs an older AXe. Developer VPN needs AXe 2.4 or later." | Update AXe on that Mac. |
-| "… That copy has no Wireless Bridge, which comes with AXe for Mac." | The Mac's `axe` is new enough but was installed alone. Install AXe for Mac on it. |
+| "… That copy has no Wireless Bridge." | The Mac's `axe` was built from source without the bridge. Install AXe from Homebrew, or AXe for Mac. |
 
 A Mac you paired before the Developer VPN existed does not need pairing again. The app and the Mac exchange what the VPN needs each time they connect, so it is set up the next time you connect to that Mac.
 
@@ -137,10 +167,12 @@ The Mac does the same for the iPhone: the bridge's check-list names the AXe Mirr
 |--------------|------------|
 | Developer VPN says Not set up | One side is from before the VPN. Update AXe on the Mac and AXe Mirror on the phone, then connect to the Mac once from the app. There is no need to pair again. |
 | The bridge says Waiting for iPhone | Turn on Developer VPN for that Mac in AXe Mirror. |
-| "has not been seen on this Wi-Fi yet" | Unlock the phone on the Mac's network and try again, or run `axe remote service setup bridge --capture`. |
-| "Xcode does not know" the phone | Connect it to the Mac with a cable once and trust it. Check that Developer Mode is on. |
-| "This copy of AXe does not include the bridge" | That `axe` was installed alone. The bridge comes with [AXe for Mac](/docs/axe-for-mac): use its switch, or the `axe` inside it. |
-| The VPN is connected but Xcode lost the device | The connection Xcode had has dropped. Join the Mac's Wi-Fi for a moment and let the bridge hand over again. A fresh connection over mobile data alone is not something iOS has allowed in testing. |
+| "Pair this device with Xcode" | Xcode on that Mac has never met the device. Open Settings › Privacy & Security › Developer Mode on it and tap the Mac: see [Pairing with Xcode](#pairing-with-xcode). |
+| The Mac is not listed in Settings | Keep the Developer Mode screen open for a few seconds with the VPN connected. If the app says that Mac cannot pair from here, it says why: usually an Xcode older than 27. Update Xcode there, or connect the device to that Mac with a cable once and trust it. |
+| "has not been seen on this Wi-Fi yet" | The device runs an AXe Mirror older than 1.3. Update it, or unlock it on the Mac's network and run `axe remote service setup bridge --capture`. |
+| "This copy of AXe does not include the bridge" | That `axe` was built from source without it. Install AXe from Homebrew, or [AXe for Mac](/docs/axe-for-mac). |
+| The VPN is connected but Xcode lost the device | The connection Xcode had has dropped. On any Wi-Fi network it comes back by itself. On mobile data alone, join a Wi-Fi network for a moment. |
+| "Join a Wi-Fi network" | The device is on mobile data alone, where iOS refuses a new connection from Xcode. Any Wi-Fi network will do, a hotspot included. Once Xcode is connected you can go back to mobile data. |
 | Another VPN went off | iOS runs one at a time. Disconnect Developer VPN to use the other. |
 
 ## Related

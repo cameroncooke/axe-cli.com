@@ -463,15 +463,15 @@ export default function MirrorLandingPage() {
         </div>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           <Card title="1. Turn on the bridge">
-            On your Mac, turn on Wireless Bridge in AXe for Mac. It checks that the phone is paired, that Xcode trusts
-            it, and that it has seen it on your Wi-Fi.
+            On your Mac, turn on Wireless Bridge in AXe for Mac. On a Mac with nobody at it, one command does the
+            same.
           </Card>
           <Card title="2. Connect the VPN">
             In AXe Mirror, connect to your Mac, then tap Developer VPN and Connect VPN. iOS asks you first, the first time.
           </Card>
           <Card title="3. Go">
-            When your Mac says Xcode is connected, leave. On another Wi-Fi or on mobile data, the phone stays in
-            Xcode&apos;s list of devices.
+            When the app says Xcode is connected, leave. On another Wi-Fi or on mobile data, the phone stays in
+            Xcode&apos;s list of devices. A Mac that has never met your phone is paired from the phone, once.
           </Card>
         </div>
 
@@ -499,8 +499,9 @@ export default function MirrorLandingPage() {
             can disconnect in the app or in Settings at any time, and Forget This Mac removes it.
           </Card>
           <Card title="Xcode still has to be trusted">
-            The tunnel gives Xcode a path to your phone, not permission. Your phone must already trust that Mac, as it
-            does when you plug it in.
+            The tunnel gives Xcode a path to your phone, not permission. Your phone must trust that Mac, as it does
+            when you plug it in. With a Mac it has never met, that is Apple&apos;s own pairing, done from your phone
+            with its passcode and a code.
           </Card>
           <Card title="What your Mac can then do">
             What it can do on your own Wi-Fi: with that trust, install apps, read device information and debug your
@@ -508,8 +509,8 @@ export default function MirrorLandingPage() {
           </Card>
         </div>
         <p className="mt-6 text-axe-text-secondary">
-          It is a beta. Setting it up takes a short dance with the phone&apos;s Wi-Fi, it serves one iPhone at a time, and a
-          connection that drops may need your home Wi-Fi again. iOS runs one VPN at a time, so connecting it can
+          It is a beta. It serves one iPhone at a time, and on mobile data alone a connection that drops needs a
+          Wi-Fi network, any one, to start again. iOS runs one VPN at a time, so connecting it can
           disconnect another. The{" "}
           <Link href="/docs/developer-vpn" className="text-axe-cyan hover:text-axe-cyan-light">
             Developer VPN guide

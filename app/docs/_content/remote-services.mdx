@@ -20,7 +20,7 @@ There are two services:
 | Service | What it does |
 |---------|--------------|
 | `server` | The AXe Mirror host: this Mac's simulators and builds, for the devices you have paired. It is what `axe remote` starts. |
-| `bridge` | The Wireless Bridge: keeps Xcode connected to a paired iPhone after it leaves this Mac's network. Experimental. See [Developer VPN](/docs/developer-vpn). |
+| `bridge` | The Wireless Bridge: lets Xcode on this Mac build, run and debug on a paired iPhone or iPad on another network. Beta. See [Developer VPN](/docs/developer-vpn). |
 
 [AXe for Mac](/docs/axe-for-mac) is these commands with switches. A service started here shows in the app, and one started in the app shows here.
 
@@ -34,11 +34,14 @@ axe remote service stop server
 
 `start` returns once the service is up, and the service carries on after the terminal closes. `stop` stops a service that AXe started.
 
+A service that stops by itself is started again: after two seconds the first time, then more slowly, and never less often than once a minute. `stop` ends that. Neither comes back after the Mac restarts.
+
 A host you started yourself with `axe remote` in a terminal is not AXe's to stop. It reads `external` in the status, and you stop it where you started it, with `Ctrl+C`.
 
 | Option | Meaning |
 |--------|---------|
 | `--no-nearby` | Start the server without telling devices on this network that this Mac can be paired with. See [Nearby pairing](#nearby-pairing). |
+| `--no-restart` | Leave the service stopped if it stops by itself. AXe for Mac passes this, and restarts its services itself. |
 
 The bridge takes `--viewer`, `--udid` and `--lan` when it cannot work out which iPhone and network to use. See [Developer VPN](/docs/developer-vpn#from-the-command-line).
 
@@ -67,7 +70,7 @@ axe remote status --watch
 | `starting`, `running` | On its way up, or up and still connecting. |
 | `ready` | The server is up, with no device connected. For the bridge: Xcode is connected to the iPhone, and stays connected when it leaves your Wi-Fi. |
 | `connected` | The server has a device connected; `detail` says who, and what they have open. For the bridge: Developer VPN is on, and Xcode is not connected yet. |
-| `waiting` | The bridge is waiting for something on the iPhone, such as Developer VPN being turned on. `detail` says what. |
+| `waiting` | The bridge is waiting for something on the iPhone, such as Developer VPN being turned on. `detail` says what, and `step` names it: `developerVPN`, or `pairXcode` while the device is [pairing with Xcode](/docs/developer-vpn#pairing-with-xcode), when `xcodePairing.code` has the code to type on the device. |
 | `failed` | It stopped, or could not start. `detail` says why. |
 | `external` | Started in a terminal with `axe remote`, outside the service commands. |
 
