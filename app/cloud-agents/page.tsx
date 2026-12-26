@@ -2,34 +2,200 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { APP_STORE_URL, Card, Code, OtherTools, Section, ToolHero, ToolShell } from "../_components/tool-page"
+import { APP_STORE_URL, Code, OtherTools, ToolShell } from "../_components/tool-page"
+import { CountUp, HeroDevice, Reveal, Story, type ChapterData, type Scene } from "./story"
 
 export const metadata: Metadata = {
-  title: "AXe with cloud agents - an agent on a cloud Mac, your phone in the loop",
+  title: "AXe with cloud agents - your agent builds it, your phone proves it",
   description:
-    "A worked example: an agent builds a feature on a cloud Mac while you watch its simulator on your phone, try it yourself, then pair your real iPhone with that Mac so the agent can test on it and hand it back to you.",
+    "An agent on a cloud Mac adds a feature to your app. Watch it work in its simulator from your phone, try it yourself, then pair your real iPhone with that Mac from anywhere so the agent can test on it.",
   alternates: { canonical: "https://www.axe-cli.com/cloud-agents" },
   openGraph: {
     title: "AXe with cloud agents",
-    description: "An agent on a cloud Mac, with your phone in the loop: watch its simulator, try it, and let it test on your real device.",
+    description: "Your agent builds it on a cloud Mac. Your phone proves it: watch its simulator, try it, and let it test on your real device.",
     url: "https://www.axe-cli.com/cloud-agents",
   },
 }
 
-/** Something you type to the agent. */
-function Say({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-5 max-w-2xl rounded-2xl rounded-bl-md border border-axe-cyan/30 bg-axe-cyan/[0.06] px-5 py-4">
-      <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-axe-cyan">You, to the agent</p>
-      <p className="mt-2 leading-relaxed text-axe-text-primary">{children}</p>
-    </div>
-  )
+const ASK = "Add ticket scanning. A Scan ticket button on the trips list opens the camera, and when it sees the QR code on a ticket it books that trip and opens its page. Test it."
+
+const STREAM = "Screen recording · cloud simulator in AXe Mirror"
+const DUO = "Screen recording · iPhone Duo, 26 December"
+const STAGED = "Recreated in a simulator"
+
+const HERO: Scene = {
+  clip: "agent",
+  ratio: 0.58,
+  source: STREAM,
+  real: true,
+  chat: [
+    { who: "you", text: ASK },
+    { who: "agent", text: "Adding a Scan ticket button and a camera scanner that books the matching trip." },
+    { who: "did", text: "Rebuild and reopen Trips on simulator" },
+    { who: "did", text: "Tap Scan ticket on the list" },
+    { who: "did", text: "Open Lisbon to confirm list still works" },
+  ],
 }
 
+/** The first half: everything that happens in the cloud Mac's simulator. */
+const IN_THE_SIMULATOR: ChapterData[] = [
+  {
+    kicker: "Ask",
+    title: "Say what you want.",
+    body: "Your agent has a Mac of its own in the cloud, with Xcode and your repo on it. Ask for a feature the way you would ask a colleague.",
+    scene: {
+      clip: "before",
+      ratio: 0.58,
+      source: STREAM,
+      real: true,
+      chat: [
+        { who: "you", text: ASK },
+        { who: "agent", text: "Opening the trips list to see how the app is laid out before adding ticket scan." },
+      ],
+    },
+  },
+  {
+    kicker: "Watch",
+    title: "Watch it work.",
+    body: "It writes the code, rebuilds, and taps through the new feature in its simulator. Every tap shows up live on your phone, in AXe Mirror.",
+    stat: { value: "1 min", label: "from asking to a tested feature, in the run on this page" },
+    scene: {
+      clip: "agent",
+      ratio: 0.58,
+      source: STREAM,
+      real: true,
+      chat: [
+        { who: "agent", text: "Adding a Scan ticket button and a camera scanner that books the matching trip." },
+        { who: "did", text: "Rebuild and reopen Trips on simulator" },
+        { who: "did", text: "Tap Scan ticket on the list" },
+        { who: "did", text: "Open Lisbon to confirm list still works" },
+        { who: "did", text: "Return to the trips list" },
+      ],
+    },
+  },
+  {
+    kicker: "Try",
+    title: "Then reach in.",
+    body: "The simulator on your screen is live. Tap it, scroll it, type into it, and see whether the feature feels right before the agent goes any further.",
+    scene: {
+      clip: "try",
+      ratio: 0.58,
+      source: STREAM,
+      real: true,
+      chat: [
+        { who: "did", text: "4 files changed, 167 additions" },
+        { who: "agent", text: "Scan ticket is on the trips list and opens a sheet that says the camera is needed on an iPhone, then Cancel returns to the list." },
+      ],
+    },
+  },
+  {
+    kicker: "The catch",
+    title: "A simulator has no camera.",
+    body: "Or NFC, or a real motion sensor, or your actual network. The agent knows where its simulator stops, tests everything up to that line, and tells you what’s left.",
+    scene: {
+      clip: "needs-phone",
+      ratio: 0.58,
+      source: STREAM,
+      real: true,
+      chat: [
+        { who: "agent", text: "Scanning a ticket QR code to book Lisbon, Kyoto or Reykjavik and open that trip’s page needs the iPhone camera, and you can pair it from AXe Mirror." },
+      ],
+    },
+  },
+]
+
+/** The second half: the same agent, on the phone in your hand. */
+const ON_YOUR_PHONE: ChapterData[] = [
+  {
+    kicker: "Pair",
+    title: "One code.",
+    body: "The agent starts pairing and reads you a code. Type it into AXe Mirror. That’s the whole introduction between your phone and a Mac you’ve never seen.",
+    scene: {
+      clip: "pair",
+      ratio: 0.7,
+      source: DUO,
+      real: true,
+      chat: [
+        { who: "did", text: "axe remote pair" },
+        { who: "agent", text: "PAIRING CODE: QM5VJ-G5H5Q" },
+      ],
+    },
+  },
+  {
+    kicker: "Connect",
+    title: "One switch.",
+    body: "Developer VPN puts your phone and that Mac on a private, encrypted line. Only traffic for that Mac uses it. Everything else on your phone carries on as before.",
+    scene: {
+      clip: "vpn",
+      ratio: 0.7,
+      source: DUO,
+      real: true,
+      chat: [
+        { who: "did", text: "axe remote service start bridge" },
+        { who: "did", text: "Wireless Bridge running on this Mac" },
+      ],
+    },
+  },
+  {
+    kicker: "Trust",
+    title: "Xcode pairs. No cable.",
+    body: "iOS asks for six digits, as it would beside a Mac on your desk. AXe Mirror shows them. Type them in and the cloud Mac’s Xcode trusts your phone, from wherever you happen to be.",
+    scene: { clip: "xcode-pair", ratio: 1.42, wide: true, source: "Screen recording · Settings beside AXe Mirror on an iPhone Duo", real: true },
+  },
+  {
+    kicker: "Go",
+    title: "Now go anywhere.",
+    body: "Xcode on the cloud Mac can build to, run on and debug your phone. Walk out of the door and it stays connected over mobile data.",
+    stat: { value: "85 s", label: "from VPN on to Xcode connected, on a first-ever pairing" },
+    scene: {
+      clip: "xcode-connected",
+      ratio: 0.7,
+      source: DUO,
+      real: true,
+      chat: [
+        { who: "did", text: "Paired with Xcode" },
+        { who: "did", text: "Xcode connected to your iPhone" },
+      ],
+    },
+  },
+  {
+    kicker: "Test",
+    title: "It tests on your phone.",
+    body: "The agent installs the build and drives your real iPhone by touch, with the same commands it used on the simulator. The camera opens. That much it can check itself.",
+    scene: {
+      clip: "phone-agent",
+      ratio: 0.49,
+      source: STAGED,
+      real: false,
+      chat: [
+        { who: "did", text: "Built and installed on your iPhone" },
+        { who: "did", text: "Opened Trips" },
+        { who: "did", text: "Tapped Scan ticket: the camera is live" },
+        { who: "agent", text: "It’s on your iPhone and the camera opens. Point it at a ticket." },
+      ],
+    },
+  },
+  {
+    kicker: "Your turn",
+    title: "Point. Booked.",
+    body: "The one thing no simulator could tell you, checked in your own hand a few minutes after you asked for it.",
+    scene: {
+      clip: "phone-you",
+      ratio: 0.49,
+      source: STAGED,
+      real: false,
+      chat: [
+        { who: "agent", text: "It’s on your iPhone and the camera opens. Point it at a ticket." },
+        { who: "you", text: "Scanned the Lisbon ticket. Booked first time." },
+      ],
+    },
+  },
+]
+
 /** What the agent runs on the cloud Mac: a command, and what it is for. */
-function Terminal({ lines }: { lines: [command: string, note?: string][] }) {
+function Terminal({ lines }: { lines: [command: string, note: string][] }) {
   return (
-    <div className="terminal-glow mt-5 overflow-hidden rounded-xl border border-axe-dark-600/50 bg-axe-dark-200/80">
+    <div className="terminal-glow overflow-hidden rounded-xl border border-axe-dark-600/50 bg-axe-dark-200/80 text-left">
       <div className="flex items-center gap-2 border-b border-axe-dark-600/50 px-4 py-3">
         <span className="h-3 w-3 rounded-full bg-[#FF5F57]/85" />
         <span className="h-3 w-3 rounded-full bg-[#FEBC2E]/85" />
@@ -39,11 +205,11 @@ function Terminal({ lines }: { lines: [command: string, note?: string][] }) {
       <div className="space-y-3 px-4 py-4 font-mono text-[13px] leading-relaxed">
         {lines.map(([command, note]) => (
           <div key={command}>
-            <p className="overflow-x-auto whitespace-pre text-axe-text-primary">
+            <p className="overflow-x-auto whitespace-nowrap text-axe-text-primary">
               <span className="select-none text-axe-cyan">❯ </span>
               {command}
             </p>
-            {note ? <p className="pl-4 text-axe-text-muted">{note}</p> : null}
+            <p className="text-axe-text-muted"># {note}</p>
           </div>
         ))}
       </div>
@@ -51,129 +217,58 @@ function Terminal({ lines }: { lines: [command: string, note?: string][] }) {
   )
 }
 
-/** One step of the worked example: who does what, and a picture where there is one. */
-function Chapter({ n, who, title, children, figure }: { n: number; who: string; title: string; children: ReactNode; figure?: ReactNode }) {
+/** Your phone, the encrypted line, and the Mac in the cloud, with traffic moving along it. */
+function Route() {
   return (
-    <div className="border-t border-axe-dark-600/30 pt-12 first:border-t-0 first:pt-0">
-      <div className="flex items-start gap-4">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-axe-cyan/60 bg-axe-dark-200 text-lg font-semibold text-axe-cyan">
-          {n}
-        </span>
-        <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-axe-text-muted">{who}</p>
-          <h3 className="mt-1 text-xl font-semibold text-white sm:text-2xl">{title}</h3>
-        </div>
-      </div>
-      <div className="mt-5 max-w-3xl leading-relaxed text-axe-text-secondary [&_p]:mt-3">{children}</div>
-      {figure ? <div className="mt-8">{figure}</div> : null}
-    </div>
-  )
-}
-
-function Figure({ src, alt, width, height, caption }: { src: string; alt: string; width: number; height: number; caption: string }) {
-  return (
-    <figure>
-      <div className="overflow-hidden rounded-2xl border border-axe-dark-600/50 bg-[#05060c]">
-        <Image src={src} alt={alt} width={width} height={height} className="mx-auto h-auto w-full max-w-[820px]" />
-      </div>
-      <figcaption className="mt-3 text-sm text-axe-text-muted">{caption}</figcaption>
-    </figure>
-  )
-}
-
-const PAIRING_SCREENS = [
-  { src: "/cloud-agents/xcode-1-ask.png", alt: "AXe Mirror's Developer VPN screen: VPN connected, then Pair this device with Xcode, with where to go in Settings.", caption: "AXe Mirror says where to tap in Settings." },
-  { src: "/cloud-agents/xcode-2-code.png", alt: "The same screen showing a six-digit code to type in Settings.", caption: "The Mac's code arrives on the phone." },
-  { src: "/cloud-agents/xcode-3-connected.png", alt: "The same screen: Paired with Xcode is ticked and Xcode connects is under way.", caption: "Paired. Xcode connects by itself." },
-]
-
-/** Who is where: the Mac nobody is sitting at, you, and the three things that pass between them. */
-function Cast() {
-  const lanes = [
-    { label: "The simulator's screen", direction: "→", tone: "text-axe-cyan" },
-    { label: "Your taps and typing", direction: "←", tone: "text-axe-cyan" },
-    { label: "Xcode, to your real device", direction: "→", tone: "text-emerald-400" },
-  ]
-  const box = "rounded-2xl border border-axe-dark-600/50 bg-axe-dark-200/60 p-6"
-  const chip = "rounded-full border border-axe-dark-600/60 bg-axe-dark-300 px-3 py-1 text-sm text-axe-text-primary"
-  return (
-    <div
-      role="img"
-      aria-label="A cloud Mac running your agent, Xcode, simulators and axe, connected to you with AXe Mirror on your iPhone or iPad. The simulator's screen goes to you, your taps go back, and Xcode reaches your real device."
-      className="grid items-stretch gap-4 md:grid-cols-[1fr_minmax(220px,0.8fr)_1fr]"
-    >
-      <div className={box}>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-axe-cyan">A cloud Mac</p>
-        <p className="mt-2 text-lg font-semibold text-white">Nobody at its screen</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {["Your agent", "Xcode", "Simulators", "axe"].map((name) => (
-            <span key={name} className={chip}>
-              {name}
-            </span>
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-col justify-center gap-3 px-1 py-2">
-        {lanes.map((lane) => (
-          <div key={lane.label} className="flex items-center gap-3">
-            <span className="hidden h-px flex-1 bg-axe-dark-600/70 md:block" />
-            <span className={`whitespace-nowrap text-sm ${lane.tone}`}>
-              {lane.direction === "←" ? "← " : ""}
-              {lane.label}
-              {lane.direction === "→" ? " →" : ""}
-            </span>
-            <span className="h-px flex-1 bg-axe-dark-600/70" />
-          </div>
-        ))}
-        <p className="text-center text-xs text-axe-text-muted">Encrypted from end to end</p>
-      </div>
-      <div className={box}>
-        <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-axe-cyan">You</p>
-        <p className="mt-2 text-lg font-semibold text-white">Anywhere</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {["AXe Mirror", "Your iPhone or iPad"].map((name) => (
-            <span key={name} className={chip}>
-              {name}
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-const RUN_24 = [
-  { at: "14:38", what: "The agent starts AXe's server and asks for a pairing code." },
-  { at: "14:40", what: "AXe Mirror on the phone is paired with the cloud Mac." },
-  { at: "14:40", what: "The agent starts the Wireless Bridge. Developer VPN goes on, on the phone." },
-  { at: "14:41", what: "The phone asks to pair with Xcode. The code is typed six seconds after the Mac makes it." },
-  { at: "14:42", what: "Xcode on the cloud Mac lists the phone as connected." },
-  { at: "14:44", what: "The agent installs a signed app on the phone (6 seconds) and launches it (5 seconds)." },
-]
-
-const RUN_26 = [
-  { at: "21:31", what: "The agent installs AXe with Homebrew, starts the server and asks for a pairing code." },
-  { at: "21:34", what: "AXe Mirror on the phone is paired with the cloud Mac, and the agent starts the Wireless Bridge." },
-  { at: "21:35", what: "Developer VPN goes on, on the phone." },
-  { at: "21:36", what: "The phone is paired with Xcode by code, and Xcode connects 34 seconds later." },
-  { at: "21:41", what: "The agent opens Calculator on the phone and reads its keys with axe describe-ui." },
-  { at: "21:45", what: "It presses 7, multiply, 6 and equals with axe tap, reads 42 back off the screen and takes a screenshot." },
-  { at: "21:46", what: "It installs a signed app (9 seconds), launches it (5 seconds) and opens a screen in it by tapping a label." },
-]
-
-function Timeline({ steps }: { steps: { at: string; what: string }[] }) {
-  return (
-    <ol className="mt-6 max-w-3xl">
-      {steps.map((step, index) => (
-        <li key={index} className="relative flex gap-5 pb-6 last:pb-0">
-          {index < steps.length - 1 ? <span className="absolute left-[5.05rem] top-5 h-full w-px bg-axe-cyan/25" /> : null}
-          <span className="w-14 shrink-0 pt-0.5 text-right font-mono text-sm text-axe-cyan">{step.at}</span>
-          <span className="relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-axe-cyan" />
-          <span className="leading-relaxed text-axe-text-secondary">{step.what}</span>
-        </li>
+    <svg viewBox="0 0 900 230" className="mx-auto mt-14 w-full max-w-4xl" role="img" aria-label="Your iPhone on any network, joined to a cloud Mac by an encrypted line">
+      <defs>
+        <linearGradient id="ca-line" x1="0" x2="1">
+          <stop offset="0" stopColor="#00e5ff" stopOpacity="0.15" />
+          <stop offset="0.5" stopColor="#00e5ff" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#00e5ff" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
+      <path id="ca-path" d="M150 110 C 300 30, 600 190, 750 110" fill="none" stroke="url(#ca-line)" strokeWidth="2" className="ca-dash" />
+      {[0, 1.3, 2.6].map((begin) => (
+        <circle key={begin} r="4" fill="#00e5ff">
+          <animateMotion dur="3.9s" begin={`${begin}s`} repeatCount="indefinite">
+            <mpath href="#ca-path" />
+          </animateMotion>
+        </circle>
       ))}
-    </ol>
+      {[0.6, 2].map((begin) => (
+        <circle key={begin} r="3" fill="#ffffff" opacity="0.7">
+          <animateMotion dur="3.9s" begin={`${begin}s`} repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1">
+            <mpath href="#ca-path" />
+          </animateMotion>
+        </circle>
+      ))}
+      {/* The phone */}
+      <rect x="92" y="48" width="64" height="124" rx="14" fill="#0a0e13" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="2" />
+      <rect x="112" y="56" width="24" height="6" rx="3" fill="#ffffff" fillOpacity="0.3" />
+      <rect x="102" y="76" width="44" height="22" rx="5" fill="#f59e3c" />
+      <rect x="102" y="103" width="44" height="22" rx="5" fill="#c86bb0" />
+      <rect x="102" y="130" width="44" height="22" rx="5" fill="#2f8fb5" />
+      <text x="124" y="200" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="600">Your iPhone</text>
+      <text x="124" y="220" textAnchor="middle" fill="#8b98a8" fontSize="12">Wi-Fi, 5G, anywhere</text>
+      {/* The lock in the middle */}
+      <circle cx="450" cy="110" r="30" fill="#0a0e13" stroke="#00e5ff" strokeOpacity="0.6" strokeWidth="2" className="ca-glow" />
+      <rect x="438" y="106" width="24" height="18" rx="4" fill="#00e5ff" />
+      <path d="M443 106 v-6 a7 7 0 0 1 14 0 v6" fill="none" stroke="#00e5ff" strokeWidth="3" />
+      <text x="450" y="170" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="600">Encrypted end to end</text>
+      <text x="450" y="190" textAnchor="middle" fill="#8b98a8" fontSize="12">direct, or through a relay that cannot read it</text>
+      {/* The Mac in its cloud */}
+      <path d="M716 150 a34 34 0 0 1 6 -67 a44 44 0 0 1 84 8 a30 30 0 0 1 -4 59 z" fill="#0a0e13" stroke="#ffffff" strokeOpacity="0.35" strokeWidth="2" />
+      <rect x="738" y="98" width="52" height="34" rx="4" fill="none" stroke="#00e5ff" strokeWidth="2" />
+      <path d="M730 138 h68" stroke="#00e5ff" strokeWidth="2" strokeLinecap="round" />
+      <text x="764" y="200" textAnchor="middle" fill="#ffffff" fontSize="15" fontWeight="600">Cloud Mac</text>
+      <text x="764" y="220" textAnchor="middle" fill="#8b98a8" fontSize="12">Xcode and your agent</text>
+    </svg>
   )
+}
+
+function Big({ children }: { children: ReactNode }) {
+  return <h2 className="mx-auto max-w-4xl text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">{children}</h2>
 }
 
 const KNOW: { title: string; body: ReactNode }[] = [
@@ -212,6 +307,7 @@ const KNOW: { title: string; body: ReactNode }[] = [
   },
 ]
 
+
 const FAQ = [
   {
     q: "Which agents does this work with?",
@@ -231,6 +327,7 @@ const FAQ = [
   },
 ]
 
+
 export default function CloudAgentsPage() {
   return (
     <ToolShell>
@@ -239,294 +336,166 @@ export default function CloudAgentsPage() {
         "@type": "FAQPage",
         mainEntity: FAQ.map((item) => ({ "@type": "Question", name: item.q, acceptedAnswer: { "@type": "Answer", text: item.a } })),
       }) }} />
+      <style>{`
+        @keyframes ca-in { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+        .ca-in { animation: ca-in .55s cubic-bezier(.2,.7,.2,1) both }
+        @keyframes ca-dash { to { stroke-dashoffset: -24 } }
+        .ca-dash { stroke-dasharray: 3 9; stroke-linecap: round; animation: ca-dash 1.4s linear infinite }
+        @keyframes ca-glow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(0,229,255,.35)) } 50% { filter: drop-shadow(0 0 16px rgba(0,229,255,.8)) } }
+        .ca-glow { animation: ca-glow 2.6s ease-in-out infinite }
+        @media (prefers-reduced-motion: reduce) { .ca-in, .ca-dash, .ca-glow { animation: none } .ca-reveal { opacity: 1 !important; transform: none !important } }
+      `}</style>
+      <noscript>
+        <style>{`.ca-reveal { opacity: 1 !important; transform: none !important }`}</style>
+      </noscript>
 
-      <ToolHero
-        eyebrow="Guide · Cloud agents"
-        title={
-          <>
-            An agent on a cloud Mac.
+      {/* The opening: the claim, and the thing itself. */}
+      <section className="relative overflow-hidden">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-[640px] w-[1100px] -translate-x-1/2 rounded-full bg-axe-cyan/10 blur-[150px]" />
+        <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-16 text-center sm:px-6 lg:px-8 lg:pt-24">
+          <p className="mb-5 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">AXe with cloud agents</p>
+          <h1 className="text-5xl font-bold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-7xl">
+            Your agent builds it.
             <br />
-            <span className="text-axe-cyan">Your phone in the loop.</span>
-          </>
-        }
-      >
-        <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-axe-text-secondary">
-          A cloud Mac gives an agent Xcode and simulators, and gives you nothing to look at. AXe puts its simulator on your phone, lets you try what it built, and pairs your real iPhone with that Mac so the agent can test there too. This is one feature,
-          from first prompt to hand-off.
-        </p>
-        <div className="mt-10 text-left">
-          <Cast />
-        </div>
-      </ToolHero>
-
-      <Section
-        id="the-loop"
-        eyebrow="The loop"
-        title="Four things a cloud Mac could not do for you"
-        intro="An agent in the cloud works out of sight, on simulators only, on a Mac that has never met your device. Each of these closes one of those gaps."
-      >
-        <div className="grid gap-5 md:grid-cols-2">
-          <Card title="Watch it work">The simulator the agent is using, live on your iPhone or iPad, as it builds and checks its own work.</Card>
-          <Card title="Try it yourself">The picture takes touch. Tap through the feature in the same simulator, and tell the agent what is wrong.</Card>
-          <Card title="Let it test on your device">
-            Some things only happen on real hardware. Pair your iPhone with the cloud Mac from the phone, with no cable, and the agent builds, launches and drives the app on it.
-          </Card>
-          <Card title="Take the hand-off">The app is on your phone when the agent is done. Pick it up and test it by hand.</Card>
-        </div>
-      </Section>
-
-      <Section
-        id="worked-example"
-        eyebrow="A worked example"
-        title="Adding a favourites filter to a travel app"
-        intro="Trips is a small app with a list of journeys. The job: a heart on each trip, and a filter that shows only the hearted ones. The agent is on a cloud Mac. You are on the sofa, or a train."
-      >
-        <div className="space-y-12">
-          <Chapter
-            n={1}
-            who="Once for each cloud Mac"
-            title="Give the agent a Mac it can show you"
-            figure={
-              <figure>
-                <div className="mx-auto max-w-[250px] overflow-hidden rounded-[1.6rem] border-4 border-axe-dark-600 bg-black shadow-2xl shadow-black/50">
-                  <Image
-                    src="/mirror/app-pair.jpg"
-                    alt="AXe Mirror's Pair with your Mac sheet, on Type the code, with a ten-character code entered and a Pair button."
-                    width={598}
-                    height={1300}
-                    className="h-auto w-full"
-                  />
-                </div>
-                <figcaption className="mt-3 text-center text-sm text-axe-text-muted">The agent&apos;s code, typed into AXe Mirror. It works once.</figcaption>
-              </figure>
-            }
-          >
-            <p>Start by asking the agent to set AXe up. It needs nothing from you but a code typed into your phone.</p>
-            <Say>
-              Install AXe with Homebrew and start its server in the background. Then run axe remote pair --json, leave it running, and tell me the code it prints.
-            </Say>
-            <Terminal
-              lines={[
-                ["brew install cameroncooke/axe/axe"],
-                ["axe init", "Installs the skill that teaches the agent AXe's commands."],
-                ["axe remote service start server", "Shares this Mac's simulators with the devices you pair, in the background."],
-                ["axe remote pair --json", "Prints a one-time code, good for ten minutes."],
-              ]}
-            />
-            <p>
-              In <a href={APP_STORE_URL} className="text-axe-cyan hover:text-axe-cyan-light">AXe Mirror</a>, tap <strong className="text-axe-text-primary">Pair a Mac</strong>, choose <strong className="text-axe-text-primary">Type the code</strong> and enter
-              it. The two swap keys and that is the whole set-up: no account, no port opened on the Mac, and only a device you have paired can connect.
-            </p>
-          </Chapter>
-
-          <Chapter
-            n={2}
-            who="The agent builds, you watch"
-            title="See the simulator it is working in"
-            figure={
-              <Figure
-                src="/cloud-agents/watch.jpg"
-                alt="An iPhone Duo opened flat. On the left the agent's messages: tapping the favourites heart, then a summary of the heart button it added. On the right AXe Mirror shows the simulator with the Trips list and Kyoto hearted."
-                width={1075}
-                height={770}
-                caption="An iPhone Duo with the agent's chat on one side and AXe Mirror on the other. On an iPhone, switch between the two; on an iPad, put them side by side."
-              />
-            }
-          >
-            <Say>Add a heart to each trip, and a filter at the top of the list that shows only the ones I have hearted.</Say>
-            <p>
-              The agent writes the code, builds it and runs it in a simulator. Then it checks its own work with AXe, reading the screen and tapping through the feature as a person would:
-            </p>
-            <Terminal
-              lines={[
-                ['axe describe-ui --agent --udid "$SIMULATOR"', "What is on screen, as rows the agent can act on."],
-                ['axe tap --label "Favourites" --udid "$SIMULATOR"', "Turns the filter on, and reads the list again."],
-              ]}
-            />
-            <p>
-              Open the Mac in AXe Mirror and choose that simulator. You are looking at the one the agent is using, while it uses it. From a hosted cloud Mac we measured 49 to 61 frames a second, on a direct connection and through the relay.
-            </p>
-          </Chapter>
-
-          <Chapter n={3} who="Your turn, in the same simulator" title="Try it before it goes any further">
-            <p>
-              The picture is not a recording. Tap, swipe and type on it and the simulator on the cloud Mac does what you did, with Home, the app switcher and Lock under your thumb. Heart a trip, turn the filter on, find the thing the agent did not
-              think of, and say so.
-            </p>
-            <Say>The heart is too small to hit with a thumb. Make the whole corner of the card tappable.</Say>
-            <p>You watch the fix arrive on the same screen. Nothing was installed on your phone and no build was sent anywhere.</p>
-          </Chapter>
-
-          <Chapter
-            n={4}
-            who="Once for each cloud Mac"
-            title="Pair your real iPhone with the cloud Mac"
-            figure={
-              <div>
-                <div className="grid gap-5 sm:grid-cols-3">
-                  {PAIRING_SCREENS.map((screen) => (
-                    <figure key={screen.src}>
-                      <div className="mx-auto max-w-[250px] overflow-hidden rounded-[1.6rem] border-4 border-axe-dark-600 bg-black shadow-2xl shadow-black/50">
-                        <Image src={screen.src} alt={screen.alt} width={418} height={911} className="h-auto w-full" />
-                      </div>
-                      <figcaption className="mt-3 text-center text-sm text-axe-text-muted">{screen.caption}</figcaption>
-                    </figure>
-                  ))}
-                </div>
-                <p className="mt-4 text-center text-xs text-axe-text-muted">AXe Mirror&apos;s Developer VPN screen, paired here with a MacBook Pro. A cloud Mac shows its own name.</p>
-              </div>
-            }
-          >
-            <p>
-              A simulator has no camera, no push notifications and none of a real phone&apos;s speed or heat. For those the agent needs your device, and here a cloud Mac is normally stuck: Xcode will not touch a device it has not been paired with, and
-              pairing wants a cable or a shared Wi-Fi network. The Mac is in a data centre.
-            </p>
-            <p>AXe carries Apple&apos;s own pairing over an encrypted tunnel instead, so you do it from the phone.</p>
-            <Say>Start the Wireless Bridge so Xcode can reach my iPhone, and watch for the pairing code.</Say>
-            <Terminal
-              lines={[
-                ["axe remote service start bridge", "Keeps Xcode connected to the paired device, on any network."],
-                ["axe remote status --watch", "Each step as it happens, and the code when there is one."],
-              ]}
-            />
-            <ol className="mt-5 list-decimal space-y-2 pl-5">
-              <li>
-                In AXe Mirror, open the Mac, then <strong className="text-axe-text-primary">Developer VPN</strong>, then <strong className="text-axe-text-primary">Connect VPN</strong>. iOS asks once whether to add it.
-              </li>
-              <li>
-                On the device, open <strong className="text-axe-text-primary">Settings › Privacy &amp; Security › Developer Mode</strong>, tap the Mac under Other Devices and enter your passcode.
-              </li>
-              <li>The Mac makes a six-digit code. It would be on the Mac&apos;s screen, which nobody can see, so AXe shows it in AXe Mirror and in a notification. Type it in Settings.</li>
-            </ol>
-            <p>
-              Xcode on the cloud Mac now lists your iPhone, and keeps it as you move between Wi-Fi and mobile data. You pair once. After that, connecting the VPN is all it takes.
-            </p>
-          </Chapter>
-
-          <Chapter n={5} who="The agent tests, on your device" title="The same checks, on real hardware">
-            <Say>Build it for my iPhone, install it and run through the favourites flow there.</Say>
-            <p>The agent builds for the device, installs and launches the app with Xcode&apos;s tools, then drives it with the commands it used on the simulator. Only the UDID changes.</p>
-            <Terminal
-              lines={[
-                ['xcrun devicectl device install app --device "$DEVICE" Trips.app'],
-                ['xcrun devicectl device process launch --device "$DEVICE" com.example.trips'],
-                ['axe describe-ui --udid "$DEVICE"', "Reads the real screen."],
-                ['axe tap --label "Favourites" --udid "$DEVICE"', "A real touch, on the phone in your hand."],
-                ['axe screenshot --udid "$DEVICE" --output favourites.png', "Proof for its report."],
-              ]}
-            />
-            <p>Keep the phone unlocked and you will see it being used. The debugger and the device&apos;s console work too, because to Xcode this is an ordinary connected device.</p>
-          </Chapter>
-
-          <Chapter
-            n={6}
-            who="The hand-off"
-            title="Pick up your phone"
-            figure={
-              <Figure
-                src="/cloud-agents/build.jpg"
-                alt="The same iPhone Duo. The message to the agent reads: Looks good. Make me a build for my phone. Under the simulator in AXe Mirror a bar says Build ready, Trips 1.0 (1), with an Install button."
-                width={1075}
-                height={770}
-                caption="Asking for a build to keep. It arrives in AXe Mirror with an Install button."
-              />
-            }
-          >
-            <p>
-              When the agent is done the app is already on your device, in the state it left it. Test what an agent cannot judge: how it feels in the hand, whether the animation is right, what happens on a bad signal. A good hand-off says what was
-              checked on the device and what was not.
-            </p>
-            <p>
-              For a build to keep, or to send to someone else&apos;s paired device, ask for one. <Code>axe remote build</Code> archives the app, signs it for your registered devices and offers it in AXe Mirror, where it installs with a tap.{" "}
-              <Link href="/builds" className="text-axe-cyan hover:text-axe-cyan-light">
-                More about Builds
-              </Link>
-              .
-            </p>
-            <Say>Looks good. Make me a build for my phone.</Say>
-          </Chapter>
-        </div>
-      </Section>
-
-      <Section
-        id="we-ran-it"
-        eyebrow="We ran it"
-        title="Six minutes from a bare cloud Mac to an app on the phone"
-        intro="We did this on Grok Build's macOS cloud agents in December 2026, in two runs. Nobody touched either Mac: an agent ran the commands, and a person typed codes on the phone."
-      >
-        <h3 className="text-lg font-semibold text-white">20 December: the simulator half</h3>
-        <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">
-          The agent installed AXe with Homebrew on a new virtual Mac (six cores, 12 GB, Xcode 27.2) and booted a simulator in eight seconds. AXe Mirror paired with it by typed code, showed the simulator, and taps and scrolls landed. The picture ran
-          at 49 to 60 frames a second on a direct connection and 52 to 61 through the relay.
-        </p>
-        <h3 className="mt-10 text-lg font-semibold text-white">24 December: the device half</h3>
-        <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">A new cloud Mac that had never seen the phone, an iPhone Duo.</p>
-        <Timeline steps={RUN_24} />
-
-        <h3 className="mt-10 text-lg font-semibold text-white">26 December: the agent drives the phone</h3>
-        <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">
-          Another new cloud Mac, the same iPhone Duo, and this time the agent used the phone itself: it read the screen, pressed keys and took a screenshot, all with <Code>axe</Code>.
-        </p>
-        <div className="mt-2 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_250px]">
-          <Timeline steps={RUN_26} />
-          <figure className="mt-6">
-            <div className="mx-auto max-w-[250px] overflow-hidden rounded-[1.6rem] border-4 border-axe-dark-600 bg-black shadow-2xl shadow-black/50">
-              <Image src="/cloud-agents/device-calculator.png" alt="Calculator on the iPhone showing 7 times 6 and the answer 42, with the screen recording light on." width={687} height={1000} className="h-auto w-full" />
-            </div>
-            <figcaption className="mt-3 text-center text-sm text-axe-text-muted">The agent&apos;s own screenshot, taken from the cloud Mac.</figcaption>
-          </figure>
-        </div>
-        <p className="mt-8 max-w-3xl leading-relaxed text-axe-text-secondary">
-          It is not quick. With one app on screen a tap by name took about five seconds, against under three on Wi-Fi at home, because every question to the phone crosses the internet. With a second app beside it in split view, reads took twelve seconds or more and most of them gave up, so keep the app under test on its own while the agent works.
-        </p>
-        <p className="mt-8 max-w-3xl text-sm leading-relaxed text-axe-text-muted">
-          Times are UTC, from the Mac&apos;s own status. The apps installed in both device runs were built and signed on another Mac, because the cloud ones had no signing set up; they were installed and launched from the cloud Mac. AXe was a pre-release build of 2.4 each time.
-        </p>
-      </Section>
-
-      <Section id="good-to-know" eyebrow="Before you start" title="Good to know">
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {KNOW.map((item) => (
-            <Card key={item.title} title={item.title}>
-              {item.body}
-            </Card>
-          ))}
-        </div>
-      </Section>
-
-      <Section id="faq" eyebrow="Questions" title="Frequently asked questions">
-        <div className="max-w-3xl space-y-8">
-          {FAQ.map((item) => (
-            <div key={item.q}>
-              <h3 className="text-lg font-semibold text-white">{item.q}</h3>
-              <p className="mt-2 leading-relaxed text-axe-text-secondary">{item.a}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      <section className="border-t border-axe-dark-600/30 py-16 text-center">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-white sm:text-3xl">Try it with your agent</h2>
-          <p className="mt-4 text-lg text-axe-text-secondary">Get AXe Mirror on your iPhone or iPad, then give your agent the first prompt above.</p>
-          <div className="mt-8 flex flex-col items-center justify-center gap-5 sm:flex-row">
-            <a href={APP_STORE_URL} aria-label="Download AXe Mirror on the App Store">
-              <Image src="/mirror/app-store-badge.svg" alt="Download on the App Store" width={150} height={50} className="h-[50px] w-auto" />
+            <span className="text-axe-cyan">Your phone proves it.</span>
+          </h1>
+          <p className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-axe-text-secondary sm:text-xl">
+            An agent on a cloud Mac adds a feature to your app. You watch it work, try it yourself, and when it needs a real iPhone, yours is one code away.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <a href={APP_STORE_URL} className="rounded-full bg-axe-cyan px-6 py-3 text-sm font-semibold text-axe-dark-100 transition hover:brightness-110">
+              Get AXe Mirror
             </a>
-            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
-              <Link href="/docs/developer-vpn" className="text-axe-cyan hover:text-axe-cyan-light">
-                Developer VPN guide
-              </Link>
-              <Link href="/docs/remote-services" className="text-axe-cyan hover:text-axe-cyan-light">
-                Running the services
-              </Link>
-              <Link href="/docs/physical-devices" className="text-axe-cyan hover:text-axe-cyan-light">
-                Real devices
-              </Link>
-              <Link href="/docs/agent-skills" className="text-axe-cyan hover:text-axe-cyan-light">
-                The agent skill
-              </Link>
-            </div>
+            <a href="#set-up" className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-white transition hover:border-white/40">
+              Set it up
+            </a>
+          </div>
+          <div className="mx-auto mt-16 max-w-4xl">
+            <HeroDevice scene={HERO} />
+          </div>
+          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-axe-text-muted">Grok Build on a cloud Mac, adding ticket scanning to a travel app. Real time.</p>
+        </div>
+      </section>
+
+      {/* Half one: in the simulator. */}
+      <section className="border-t border-axe-dark-600/30 pt-20 lg:pt-28">
+        <Reveal className="px-4 text-center">
+          <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">Part one</p>
+          <Big>It works on a Mac you never see.</Big>
+        </Reveal>
+        <Story chapters={IN_THE_SIMULATOR} />
+      </section>
+
+      {/* The turn. */}
+      <section className="relative overflow-hidden border-t border-axe-dark-600/30 py-24 lg:py-36">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-axe-cyan/[0.07] blur-[140px]" />
+        <Reveal className="relative px-4 text-center">
+          <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">Part two</p>
+          <Big>
+            The Mac is in a data centre.
+            <br />
+            Your phone is in your pocket.
+          </Big>
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-axe-text-secondary">One code joins them, on any network, with no cable and no shared Wi-Fi.</p>
+          <Route />
+        </Reveal>
+      </section>
+
+      {/* Half two: on your phone. */}
+      <section className="border-t border-axe-dark-600/30">
+        <Story chapters={ON_YOUR_PHONE} from={IN_THE_SIMULATOR.length + 1} />
+      </section>
+
+      {/* What we measured, and what on this page is not a recording. */}
+      <section id="we-ran-it" className="scroll-mt-24 border-t border-axe-dark-600/30 py-20 lg:py-28">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Reveal className="text-center">
+            <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">We ran it</p>
+            <Big>On a real cloud Mac, with a real phone.</Big>
+          </Reveal>
+          <div className="mt-14 grid gap-10 text-center sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                [<CountUp key="a" to={1} suffix=" min" />, "for Grok Build to add ticket scanning and test it in its simulator"],
+                [<CountUp key="b" to={85} suffix=" s" />, "from Developer VPN on to Xcode connected, the first time the two had met"],
+                [<CountUp key="c" to={0} />, "cables, shared networks or accounts between the phone and the Mac"],
+                [<><span className="text-axe-text-muted">~</span><CountUp to={5} suffix=" s" /></>, "a tap on the real phone from the cloud. It’s not quick yet"],
+              ] as [ReactNode, string][]
+            ).map(([figure, label], index) => (
+              <Reveal key={label} delay={index * 90}>
+                <p className="text-5xl font-bold tracking-tight text-white lg:text-6xl">{figure}</p>
+                <p className="mx-auto mt-3 max-w-[15rem] text-sm leading-relaxed text-axe-text-secondary">{label}</p>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal className="mx-auto mt-16 grid max-w-5xl items-center gap-8 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+            <Image src="/cloud-agents/story/grok-session.jpg" alt="The Grok Build agent page: the request to add ticket scanning, and the agent's answer that scanning itself needs the iPhone camera" width={830} height={330} className="w-full rounded-2xl border border-white/10" />
+            <p className="text-sm leading-relaxed text-axe-text-muted">
+              <span className="text-axe-text-secondary">What is and is not a recording.</span> The simulator clips are AXe Mirror showing a Grok Build cloud Mac through AXe&apos;s relay, and the pairing, VPN and Xcode clips are an iPhone Duo meeting a cloud Mac for the first time. The agent&apos;s pane beside them is drawn for
+              this page, with the agent&apos;s own words where it spoke. The last two steps are recreated in a simulator with a stand-in for the camera: on the real phone we had the agent drive other apps, and a cloud Mac still needs your signing before it can build yours for a device.
+            </p>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* How to set it up. */}
+      <section id="set-up" className="scroll-mt-24 border-t border-axe-dark-600/30 py-20 lg:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+          <Reveal>
+            <p className="mb-4 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">Set it up</p>
+            <h2 className="text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl">Four commands, and the agent runs them.</h2>
+            <p className="mt-5 max-w-md text-lg leading-relaxed text-axe-text-secondary">
+              Tell your agent to install AXe and start pairing. You install <a href={APP_STORE_URL} className="text-axe-cyan hover:underline">AXe Mirror</a> on your iPhone or iPad and type the code it gives you. The steps in full are in the{" "}
+              <Link href="/docs/developer-vpn" className="text-axe-cyan hover:underline">Developer VPN guide</Link>.
+            </p>
+            <p className="mt-6 max-w-md rounded-2xl rounded-bl-md border border-axe-cyan/30 bg-axe-cyan/[0.06] px-5 py-4 leading-relaxed text-axe-text-primary">
+              <span className="mb-2 block font-mono text-[11px] uppercase tracking-[0.18em] text-axe-cyan">You, to the agent</span>
+              Install AXe, share your simulators with my phone and give me a pairing code. Keep Xcode connected to my iPhone too.
+            </p>
+          </Reveal>
+          <Reveal delay={120}>
+            <Terminal
+              lines={[
+                ["brew install cameroncooke/axe/axe", "AXe itself. axe init then teaches the agent its commands."],
+                ["axe remote service start server", "Shares this Mac's simulators with the devices you pair."],
+                ["axe remote pair --json", "Prints a one-time code, good for ten minutes."],
+                ["axe remote service start bridge", "Keeps Xcode connected to the paired device, on any network."],
+              ]}
+            />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* The small print, kept small. */}
+      <section id="good-to-know" className="scroll-mt-24 border-t border-axe-dark-600/30 py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Good to know</h2>
+          </Reveal>
+          <dl className="mt-10 grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+            {KNOW.map((item, index) => (
+              <Reveal key={item.title} delay={(index % 3) * 80}>
+                <dt className="font-semibold text-white">{item.title}</dt>
+                <dd className="mt-2 text-sm leading-relaxed text-axe-text-secondary">{item.body}</dd>
+              </Reveal>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section id="faq" className="scroll-mt-24 border-t border-axe-dark-600/30 py-20">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">Questions</h2>
+          <div className="mt-8 divide-y divide-axe-dark-600/40 border-y border-axe-dark-600/40">
+            {FAQ.map((item) => (
+              <details key={item.q} className="group py-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium text-white">
+                  {item.q}
+                  <span className="text-axe-cyan transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 leading-relaxed text-axe-text-secondary">{item.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
