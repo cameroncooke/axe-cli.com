@@ -142,7 +142,7 @@ function Cast() {
   )
 }
 
-const RUN = [
+const RUN_24 = [
   { at: "14:38", what: "The agent starts AXe's server and asks for a pairing code." },
   { at: "14:40", what: "AXe Mirror on the phone is paired with the cloud Mac." },
   { at: "14:40", what: "The agent starts the Wireless Bridge. Developer VPN goes on, on the phone." },
@@ -150,6 +150,31 @@ const RUN = [
   { at: "14:42", what: "Xcode on the cloud Mac lists the phone as connected." },
   { at: "14:44", what: "The agent installs a signed app on the phone (6 seconds) and launches it (5 seconds)." },
 ]
+
+const RUN_26 = [
+  { at: "21:31", what: "The agent installs AXe with Homebrew, starts the server and asks for a pairing code." },
+  { at: "21:34", what: "AXe Mirror on the phone is paired with the cloud Mac, and the agent starts the Wireless Bridge." },
+  { at: "21:35", what: "Developer VPN goes on, on the phone." },
+  { at: "21:36", what: "The phone is paired with Xcode by code, and Xcode connects 34 seconds later." },
+  { at: "21:41", what: "The agent opens Calculator on the phone and reads its keys with axe describe-ui." },
+  { at: "21:45", what: "It presses 7, multiply, 6 and equals with axe tap, reads 42 back off the screen and takes a screenshot." },
+  { at: "21:46", what: "It installs a signed app (9 seconds), launches it (5 seconds) and opens a screen in it by tapping a label." },
+]
+
+function Timeline({ steps }: { steps: { at: string; what: string }[] }) {
+  return (
+    <ol className="mt-6 max-w-3xl">
+      {steps.map((step, index) => (
+        <li key={index} className="relative flex gap-5 pb-6 last:pb-0">
+          {index < steps.length - 1 ? <span className="absolute left-[5.05rem] top-5 h-full w-px bg-axe-cyan/25" /> : null}
+          <span className="w-14 shrink-0 pt-0.5 text-right font-mono text-sm text-axe-cyan">{step.at}</span>
+          <span className="relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-axe-cyan" />
+          <span className="leading-relaxed text-axe-text-secondary">{step.what}</span>
+        </li>
+      ))}
+    </ol>
+  )
+}
 
 const KNOW: { title: string; body: ReactNode }[] = [
   {
@@ -436,18 +461,26 @@ export default function CloudAgentsPage() {
         </p>
         <h3 className="mt-10 text-lg font-semibold text-white">24 December: the device half</h3>
         <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">A new cloud Mac that had never seen the phone, an iPhone Duo.</p>
-        <ol className="mt-6 max-w-3xl">
-          {RUN.map((step, index) => (
-            <li key={index} className="relative flex gap-5 pb-6 last:pb-0">
-              {index < RUN.length - 1 ? <span className="absolute left-[5.05rem] top-5 h-full w-px bg-axe-cyan/25" /> : null}
-              <span className="w-14 shrink-0 pt-0.5 text-right font-mono text-sm text-axe-cyan">{step.at}</span>
-              <span className="relative mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-axe-cyan" />
-              <span className="leading-relaxed text-axe-text-secondary">{step.what}</span>
-            </li>
-          ))}
-        </ol>
+        <Timeline steps={RUN_24} />
+
+        <h3 className="mt-10 text-lg font-semibold text-white">26 December: the agent drives the phone</h3>
+        <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">
+          Another new cloud Mac, the same iPhone Duo, and this time the agent used the phone itself: it read the screen, pressed keys and took a screenshot, all with <Code>axe</Code>.
+        </p>
+        <div className="mt-2 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_250px]">
+          <Timeline steps={RUN_26} />
+          <figure className="mt-6">
+            <div className="mx-auto max-w-[250px] overflow-hidden rounded-[1.6rem] border-4 border-axe-dark-600 bg-black shadow-2xl shadow-black/50">
+              <Image src="/cloud-agents/device-calculator.png" alt="Calculator on the iPhone showing 7 times 6 and the answer 42, with the screen recording light on." width={687} height={1000} className="h-auto w-full" />
+            </div>
+            <figcaption className="mt-3 text-center text-sm text-axe-text-muted">The agent&apos;s own screenshot, taken from the cloud Mac.</figcaption>
+          </figure>
+        </div>
+        <p className="mt-8 max-w-3xl leading-relaxed text-axe-text-secondary">
+          It is not quick. With one app on screen a tap by name took about five seconds, against under three on Wi-Fi at home, because every question to the phone crosses the internet. With a second app beside it in split view, reads took twelve seconds or more and most of them gave up, so keep the app under test on its own while the agent works.
+        </p>
         <p className="mt-8 max-w-3xl text-sm leading-relaxed text-axe-text-muted">
-          Times are UTC, from the Mac&apos;s own status. The app in that run was built and signed on another Mac, because the cloud one had no signing set up; it was installed and launched from the cloud Mac. AXe was a pre-release build of 2.4. Driving a device with <Code>axe</Code> over the VPN is something we have done from a Mac at home, and not yet from a cloud one.
+          Times are UTC, from the Mac&apos;s own status. The apps installed in both device runs were built and signed on another Mac, because the cloud ones had no signing set up; they were installed and launched from the cloud Mac. AXe was a pre-release build of 2.4 each time.
         </p>
       </Section>
 
