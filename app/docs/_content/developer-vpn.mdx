@@ -76,7 +76,7 @@ axe remote service start bridge   # once the device has paired
 axe remote status --watch         # each step, and the pairing code when there is one
 ```
 
-Then connect Developer VPN in AXe Mirror and pair with Xcode from Settings, as above. `axe remote status --json` gives the code to a script as `bridge.xcodePairing.code`, and `bridge.state` reaches `ready` when Xcode has the device.
+Then connect Developer VPN in AXe Mirror and pair with Xcode from Settings, as above. [Working with a cloud agent](/cloud-agents) walks through a whole feature this way, from the first prompt to the hand-off. `axe remote status --json` gives the code to a script as `bridge.xcodePairing.code`, and `bridge.state` reaches `ready` when Xcode has the device.
 
 Both services are started again if they stop by themselves. They do not come back after the Mac restarts: run the two `start` commands again.
 

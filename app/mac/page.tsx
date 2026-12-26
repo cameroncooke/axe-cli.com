@@ -216,6 +216,10 @@ export default function MacPage() {
           </Card>
         </div>
         <p className="mt-6 text-sm">
+          <Link href="/cloud-agents" className="text-axe-cyan hover:text-axe-cyan-light">
+            Working with a cloud agent, step by step →
+          </Link>
+          <span className="mx-3 text-axe-text-muted">·</span>
           <Link href="/mirror#developer-vpn" className="text-axe-cyan hover:text-axe-cyan-light">
             How Developer VPN works →
           </Link>

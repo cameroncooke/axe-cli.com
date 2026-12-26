@@ -409,7 +409,11 @@ export default function AXeLanding() {
                 Build, run and debug on a phone that has left the house. It works from the Mac at home, and from a cloud
                 Mac your agent works on: you pair from the phone, once, and the agent takes it from there.
               </p>
-              <div className="mt-6">
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <Link href="/cloud-agents" className="inline-flex items-center gap-2 text-sm text-axe-cyan transition-colors hover:text-axe-cyan-light">
+                  Working with a cloud agent
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
                 <Link href="/mirror#developer-vpn" className="inline-flex items-center gap-2 text-sm text-axe-cyan transition-colors hover:text-axe-cyan-light">
                   How Developer VPN works
                   <ArrowRight className="h-4 w-4" />
@@ -576,6 +580,9 @@ export default function AXeLanding() {
               </Link>
               <Link href="/mac" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
                 AXe for Mac
+              </Link>
+              <Link href="/cloud-agents" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
+                Cloud agents
               </Link>
               <Link
                 href="/docs"

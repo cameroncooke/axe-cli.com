@@ -474,6 +474,11 @@ export default function MirrorLandingPage() {
             Xcode&apos;s list of devices. A Mac that has never met your phone is paired from the phone, once.
           </Card>
         </div>
+        <p className="mt-6 text-sm">
+          <Link href="/cloud-agents" className="text-axe-cyan hover:text-axe-cyan-light">
+            Using it with an agent on a cloud Mac, step by step →
+          </Link>
+        </p>
 
         <h3 className="mt-14 text-2xl font-bold tracking-tight text-white">Is it safe to turn on?</h3>
         <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">

@@ -69,6 +69,9 @@ export function ToolShell({ current, children }: { current?: ToolID | "mac"; chi
               <Link href={MAC_PAGE.href} className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
                 AXe for Mac
               </Link>
+              <Link href="/cloud-agents" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
+                Cloud agents
+              </Link>
               <Link href="/mirror/support" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
                 Support
               </Link>
