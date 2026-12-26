@@ -257,7 +257,25 @@ export default function CloudAgentsPage() {
         intro="Trips is a small app with a list of journeys. The job: a heart on each trip, and a filter that shows only the hearted ones. The agent is on a cloud Mac. You are on the sofa, or a train."
       >
         <div className="space-y-12">
-          <Chapter n={1} who="Once for each cloud Mac" title="Give the agent a Mac it can show you">
+          <Chapter
+            n={1}
+            who="Once for each cloud Mac"
+            title="Give the agent a Mac it can show you"
+            figure={
+              <figure>
+                <div className="mx-auto max-w-[250px] overflow-hidden rounded-[1.6rem] border-4 border-axe-dark-600 bg-black shadow-2xl shadow-black/50">
+                  <Image
+                    src="/mirror/app-pair.jpg"
+                    alt="AXe Mirror's Pair with your Mac sheet, on Type the code, with a ten-character code entered and a Pair button."
+                    width={598}
+                    height={1300}
+                    className="h-auto w-full"
+                  />
+                </div>
+                <figcaption className="mt-3 text-center text-sm text-axe-text-muted">The agent&apos;s code, typed into AXe Mirror. It works once.</figcaption>
+              </figure>
+            }
+          >
             <p>Start by asking the agent to set AXe up. It needs nothing from you but a code typed into your phone.</p>
             <Say>
               Install AXe with Homebrew and start its server in the background. Then run axe remote pair --json, leave it running, and tell me the code it prints.
@@ -409,9 +427,16 @@ export default function CloudAgentsPage() {
         id="we-ran-it"
         eyebrow="We ran it"
         title="Six minutes from a bare cloud Mac to an app on the phone"
-        intro="On 24 December 2026 we did the device half of this on a hosted cloud Mac that had never seen the phone, an iPhone Duo. Nobody touched the Mac: an agent ran the commands, and a person typed two codes on the phone."
+        intro="We did this on Grok Build's macOS cloud agents in December 2026, in two runs. Nobody touched either Mac: an agent ran the commands, and a person typed codes on the phone."
       >
-        <ol className="max-w-3xl">
+        <h3 className="text-lg font-semibold text-white">20 December: the simulator half</h3>
+        <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">
+          The agent installed AXe with Homebrew on a new virtual Mac (six cores, 12 GB, Xcode 27.2) and booted a simulator in eight seconds. AXe Mirror paired with it by typed code, showed the simulator, and taps and scrolls landed. The picture ran
+          at 49 to 60 frames a second on a direct connection and 52 to 61 through the relay.
+        </p>
+        <h3 className="mt-10 text-lg font-semibold text-white">24 December: the device half</h3>
+        <p className="mt-3 max-w-3xl leading-relaxed text-axe-text-secondary">A new cloud Mac that had never seen the phone, an iPhone Duo.</p>
+        <ol className="mt-6 max-w-3xl">
           {RUN.map((step, index) => (
             <li key={index} className="relative flex gap-5 pb-6 last:pb-0">
               {index < RUN.length - 1 ? <span className="absolute left-[5.05rem] top-5 h-full w-px bg-axe-cyan/25" /> : null}
@@ -422,7 +447,7 @@ export default function CloudAgentsPage() {
           ))}
         </ol>
         <p className="mt-8 max-w-3xl text-sm leading-relaxed text-axe-text-muted">
-          Times are UTC, from the Mac&apos;s own status. The app in that run was built and signed on another Mac, because the cloud one had no signing set up; it was installed and launched from the cloud Mac. AXe was a pre-release build of 2.4.
+          Times are UTC, from the Mac&apos;s own status. The app in that run was built and signed on another Mac, because the cloud one had no signing set up; it was installed and launched from the cloud Mac. AXe was a pre-release build of 2.4. Driving a device with <Code>axe</Code> over the VPN is something we have done from a Mac at home, and not yet from a cloud one.
         </p>
       </Section>
 
