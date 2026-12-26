@@ -15,11 +15,14 @@ import {
   Bot,
   Sparkles,
   Play,
+  AppWindowMac,
+  Waypoints,
 } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { useState, useEffect, type ReactNode } from "react"
 import { MediaCard } from "./_components/media"
+import { MAC_APP_URL } from "./_components/tool-page"
 
 interface GitHubStats {
   stars: number
@@ -71,6 +74,7 @@ export default function AXeLanding() {
     { label: "UI automation", href: "/automation" },
     { label: "Mirror", href: "/mirror" },
     { label: "Builds", href: "/builds" },
+    { label: "Mac app", href: "/mac" },
     { label: "Get Started", href: "#get-started" },
     { label: "Docs", href: "/docs" },
   ]
@@ -126,12 +130,12 @@ export default function AXeLanding() {
               <Image src="/axe-text.png" alt="AXe" width={791} height={315} className="h-6 w-auto" />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-8">
+            <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
               {navItems.map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
-                  className="text-sm text-axe-text-secondary hover:text-axe-cyan transition-colors"
+                  className="whitespace-nowrap text-sm text-axe-text-secondary hover:text-axe-cyan transition-colors"
                 >
                   {item.label}
                 </Link>
@@ -155,7 +159,7 @@ export default function AXeLanding() {
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 aria-label="Menu"
-                className="md:hidden p-2 text-axe-text-secondary hover:text-white transition-colors"
+                className="lg:hidden p-2 text-axe-text-secondary hover:text-white transition-colors"
               >
                 {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
@@ -163,7 +167,7 @@ export default function AXeLanding() {
           </div>
 
           {isMobileMenuOpen && (
-            <div className="md:hidden pb-6 border-t border-axe-dark-600/50 pt-4">
+            <div className="lg:hidden pb-6 border-t border-axe-dark-600/50 pt-4">
               <nav className="flex flex-col gap-4">
                 {navItems.map((item) => (
                   <Link
@@ -355,6 +359,67 @@ export default function AXeLanding() {
         </div>
       </section>
 
+      {/* Away from your desk */}
+      <section id="away" className="relative scroll-mt-20 py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <Pill tone="blue">
+              <Sparkles className="w-3 h-3" /> New
+            </Pill>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-4">
+              Your Mac, ready <span className="text-axe-cyan">wherever you are</span>
+            </h2>
+            <p className="text-axe-text-secondary text-lg max-w-2xl mx-auto">
+              Leave your Mac at home, or let your agent work on one in the cloud. Either way, it stays within reach of
+              the phone in your hand.
+            </p>
+          </div>
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="card-glow flex flex-col rounded-2xl border border-axe-dark-600/50 bg-axe-dark-200/60 p-8">
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-lg bg-axe-cyan/10">
+                <AppWindowMac className="h-5 w-5 text-axe-cyan" />
+              </div>
+              <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-axe-cyan">AXe for Mac</p>
+              <h3 className="text-xl font-semibold text-white">AXe in your menu bar</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-axe-text-secondary">
+                A menu bar app that keeps your simulators and builds within reach of your iPhone or iPad. Turn it on
+                once: no terminal left open, and no commands to remember.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <a
+                  href={MAC_APP_URL}
+                  className="inline-flex items-center gap-2 rounded-lg bg-axe-cyan-deep px-4 py-2 text-sm font-medium text-white transition-all hover:bg-axe-cyan hover:shadow-[0_0_20px_rgba(34,211,238,0.3)]"
+                >
+                  <Download className="h-4 w-4" />
+                  Download for Mac
+                </a>
+                <Link href="/mac" className="inline-flex items-center gap-2 text-sm text-axe-cyan transition-colors hover:text-axe-cyan-light">
+                  More about AXe for Mac
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+            <div className="card-glow flex flex-col rounded-2xl border border-axe-dark-600/50 bg-axe-dark-200/60 p-8">
+              <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-lg bg-axe-cyan/10">
+                <Waypoints className="h-5 w-5 text-axe-cyan" />
+              </div>
+              <p className="mb-2 font-mono text-xs uppercase tracking-[0.18em] text-axe-cyan">Developer VPN · beta</p>
+              <h3 className="text-xl font-semibold text-white">Xcode reaches your device, wherever it is</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-axe-text-secondary">
+                Build, run and debug on a phone that has left the house. It works from the Mac at home, and from a cloud
+                Mac your agent works on: you pair from the phone, once, and the agent takes it from there.
+              </p>
+              <div className="mt-6">
+                <Link href="/mirror#developer-vpn" className="inline-flex items-center gap-2 text-sm text-axe-cyan transition-colors hover:text-axe-cyan-light">
+                  How Developer VPN works
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Underneath */}
       <section className="relative py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -424,7 +489,7 @@ export default function AXeLanding() {
             ))}
           </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-6">
+          <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap items-center justify-center gap-x-6 gap-y-4">
             <Link
               href="/docs/quick-start"
               className="inline-flex items-center gap-2 text-sm text-axe-cyan hover:text-axe-cyan-light transition-colors"
@@ -444,6 +509,13 @@ export default function AXeLanding() {
               className="inline-flex items-center gap-2 text-sm text-axe-cyan hover:text-axe-cyan-light transition-colors"
             >
               AXe Mirror for iPhone and iPad
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/mac"
+              className="inline-flex items-center gap-2 text-sm text-axe-cyan hover:text-axe-cyan-light transition-colors"
+            >
+              AXe for Mac
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -498,9 +570,12 @@ export default function AXeLanding() {
               <span className="text-sm text-axe-text-muted ml-2">&copy; {new Date().getFullYear()} Cameron Cooke</span>
             </div>
 
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
               <Link href="/mirror" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
                 AXe Mirror
+              </Link>
+              <Link href="/mac" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
+                AXe for Mac
               </Link>
               <Link
                 href="/docs"

@@ -164,7 +164,7 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: "Do I need the command line?",
     a: (
       <>
-        No. <a href={MAC_APP_URL}>AXe for Mac</a> is a menu bar app with a switch for each service and a Pair a Device
+        No. <Link href="/mac">AXe for Mac</Link> is a menu bar app with a switch for each service and a Pair a Device
         button. It has its own copy of <Code>axe</Code> inside. The <Code>axe remote</Code> commands do the same things,
         for a Mac with no screen, a script or an agent. See the{" "}
         <Link href="/docs/axe-for-mac">AXe for Mac guide</Link>.
@@ -357,9 +357,9 @@ export default function MirrorLandingPage() {
         </div>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           <Card title="On your Mac">
-            <a href={MAC_APP_URL} className="text-axe-cyan hover:text-axe-cyan-light">
+            <Link href="/mac" className="text-axe-cyan hover:text-axe-cyan-light">
               AXe for Mac
-            </a>{" "}
+            </Link>{" "}
             sits in the menu bar with a switch for each service, and says who is connected and what they are doing. On a
             Mac with no screen, or in a script, <Code>axe remote</Code> does the same.
           </Card>

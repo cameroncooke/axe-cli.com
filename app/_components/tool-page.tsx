@@ -14,8 +14,11 @@ export const TOOLS = [
 ] as const
 export type ToolID = (typeof TOOLS)[number]["id"]
 
+/** The Mac app runs Mirror and Builds for you. It is a page of its own, not a fourth tool. */
+export const MAC_PAGE = { label: "Mac app", href: "/mac" } as const
+
 /** The header and footer the tool pages share. The page lays out its own content. */
-export function ToolShell({ current, children }: { current?: ToolID; children: ReactNode }) {
+export function ToolShell({ current, children }: { current?: ToolID | "mac"; children: ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col bg-axe-dark-100 text-axe-text-primary circuit-bg">
       <header className="border-b border-axe-dark-600/50 bg-axe-dark-100/80 backdrop-blur-xl sticky top-0 z-50">
@@ -23,10 +26,10 @@ export function ToolShell({ current, children }: { current?: ToolID; children: R
           <div className="flex justify-between items-center gap-4 h-16">
             <Link href="/" className="flex shrink-0 items-center gap-1 hover:opacity-80 transition-opacity">
               <Image src="/icon.png" alt="AXe" width={32} height={32} className="w-8 h-8 rounded-lg icon-glow" />
-              {/* The wordmark gives way on a phone, where the four links need the width. */}
-              <Image src="/axe-text.png" alt="" width={791} height={315} className="h-6 w-auto max-[480px]:hidden" />
+              {/* The wordmark gives way on a narrow screen, where the five links need the width. */}
+              <Image src="/axe-text.png" alt="" width={791} height={315} className="h-6 w-auto max-[560px]:hidden" />
             </Link>
-            <nav className="flex items-center gap-4 sm:gap-8">
+            <nav className="flex items-center gap-3 min-[400px]:gap-4 sm:gap-8">
               {TOOLS.map((tool) => (
                 <Link
                   key={tool.id}
@@ -37,6 +40,13 @@ export function ToolShell({ current, children }: { current?: ToolID; children: R
                   {tool.label}
                 </Link>
               ))}
+              <Link
+                href={MAC_PAGE.href}
+                aria-current={current === "mac" ? "page" : undefined}
+                className={`whitespace-nowrap text-sm transition-colors hover:text-axe-cyan ${current === "mac" ? "text-axe-cyan" : "text-axe-text-secondary"}`}
+              >
+                {MAC_PAGE.label}
+              </Link>
               <Link href="/docs" className="whitespace-nowrap text-sm text-axe-text-secondary hover:text-axe-cyan transition-colors">
                 Docs
               </Link>
@@ -55,7 +65,10 @@ export function ToolShell({ current, children }: { current?: ToolID; children: R
               <Image src="/axe-text.png" alt="AXe" width={791} height={315} className="h-5 w-auto" />
               <span className="text-sm text-axe-text-muted ml-2">&copy; {new Date().getFullYear()} Cameron Cooke</span>
             </div>
-            <div className="flex items-center gap-6">
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <Link href={MAC_PAGE.href} className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
+                AXe for Mac
+              </Link>
               <Link href="/mirror/support" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
                 Support
               </Link>
@@ -154,13 +167,13 @@ export function Step({ n, title, children, picture }: { n: number; title: string
   )
 }
 
-/** The other two tools, at the foot of a tool page. */
-export function OtherTools({ current }: { current: ToolID }) {
+/** The other tools, at the foot of a page: two on a tool's own page, all three anywhere else. */
+export function OtherTools({ current }: { current?: ToolID }) {
   return (
     <section className="border-t border-axe-dark-600/30 py-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">The rest of the toolbox</p>
-        <div className="mt-6 grid gap-5 md:grid-cols-2">
+        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">{current ? "The rest of the toolbox" : "The toolbox"}</p>
+        <div className={`mt-6 grid gap-5 ${current ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
           {TOOLS.filter((tool) => tool.id !== current).map((tool) => (
             <Link
               key={tool.id}
