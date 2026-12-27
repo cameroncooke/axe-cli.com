@@ -1,0 +1,81 @@
+.orbit {
+  container-type: inline-size;
+  overflow: clip;
+}
+
+.scene {
+  width: 100%;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  aspect-ratio: 1536 / 600;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+.earth {
+  opacity: .8;
+}
+
+.link, .draw {
+  filter: drop-shadow(0 0 4px #00d9ff) drop-shadow(0 0 15px #06a8ff);
+}
+
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: clamp(0, 1.1 - var(--journey, 1) * 1.55, 1);
+}
+
+.pulse {
+  stroke-dasharray: .016 .984;
+  opacity: clamp(0, var(--journey, 1) * 10 - 6, 1);
+  animation: transmit 2.8s ease-in-out -1s infinite alternate;
+}
+
+@keyframes transmit {
+  from { stroke-dashoffset: .03; }
+  to { stroke-dashoffset: -1; }
+}
+
+.mac, .phone {
+  position: absolute;
+  top: 66%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: .55em;
+  font-size: clamp(14px, 1.58cqw, 30px);
+  font-weight: 500;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+  line-height: 1.2;
+  color: #f4faff;
+  text-shadow: 0 1px 6px #05070c, 0 0 24px #05070c;
+}
+
+.mac svg, .phone svg {
+  color: #8aefff;
+  width: 1.35em;
+  height: 1.35em;
+}
+
+.mac { left: 23.9583%; }
+.phone { left: 76.0417%; }
+
+@container (width < 760px) {
+  .scene { width: 122%; }
+  .mac, .phone { top: 69%; }
+}
+
+@container (width < 480px) {
+  .mac, .phone { flex-direction: column; gap: .25em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse { animation: none; display: none; }
+  .draw { stroke-dashoffset: 0; }
+}

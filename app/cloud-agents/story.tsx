@@ -1,325 +1,332 @@
 "use client"
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
+import Image from "next/image"
+import { ArrowDown, Check, CircleCheck, Cloud, ChevronRight, CirclePlay, Hand, Pause, Play, RotateCcw, X } from "lucide-react"
+import s from "./cloud.module.css"
 
-/** One line in the agent's pane: what you typed, what it said, or something it did. */
-export type Line = { who: "you" | "agent" | "did"; text: string }
+const media = "/cloud-agents/story/"
+const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
-/** What the device shows for one chapter: a clip, and what the agent's pane says beside it. */
-export type Scene = {
-  /** The clip's name in /cloud-agents/story, without its extension. */
-  clip: string
-  /** Width over height of the clip. */
-  ratio: number
-  /** The clip is the whole split view, so there is no agent pane beside it. */
-  wide?: boolean
-  /** Where the clip came from, shown under the device. */
-  source: string
-  /** False for the clips recreated in a simulator. */
-  real: boolean
-  chat?: Line[]
-}
-
-export type ChapterData = {
-  kicker: string
-  title: string
-  body: string
-  /** One figure worth pulling out, and what it measures. */
-  stat?: { value: string; label: string }
-  scene: Scene
-}
-
-const FILES = "/cloud-agents/story/"
-
-function useMatch(query: string) {
-  const [matches, setMatches] = useState<boolean | null>(null)
+// Leave both scenes in document order for short viewports, reduced motion and readers without JS.
+export function Journey({ children }: { children: ReactNode }) {
+  const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const media = window.matchMedia(query)
-    const read = () => setMatches(media.matches)
-    read()
-    media.addEventListener("change", read)
-    return () => media.removeEventListener("change", read)
-  }, [query])
-  return matches
-}
-
-/** True while the element is on screen, or from the first time it is when `once` is set. */
-function useInView<T extends Element>(margin = "0px", once = false) {
-  const ref = useRef<T>(null)
-  const [inView, setInView] = useState(false)
-  useEffect(() => {
-    const element = ref.current
-    if (!element) return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true)
-          if (once) observer.disconnect()
-        } else if (!once) {
-          setInView(false)
-        }
-      },
-      { rootMargin: margin },
-    )
-    observer.observe(element)
-    return () => observer.disconnect()
-  }, [margin, once])
-  return [ref, inView] as const
-}
-
-/** A muted clip that plays from its start while `playing`, and rests on its poster otherwise. */
-function Clip({ name, playing, className, style }: { name: string; playing: boolean; className?: string; style?: CSSProperties }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  const still = useMatch("(prefers-reduced-motion: reduce)")
-  useEffect(() => {
-    const video = ref.current
-    if (!video || still !== false) return
-    if (playing) {
-      video.currentTime = 0
-      video.play().catch(() => {})
-    } else {
-      video.pause()
+    const page = root.current!
+    const track = page.querySelector<HTMLElement>("[data-opening]")!
+    const stage = track.querySelector<HTMLElement>(`.${s.stage}`)!
+    const intro = track.querySelector<HTMLElement>(`.${s.intro}`)!
+    const mirror = track.querySelector<HTMLElement>(`.${s.mirror}`)!
+    const phone = intro.querySelector<HTMLElement>(`.${s.product}`)!
+    const demo = mirror.querySelector<HTMLElement>(`.${s.demo}`)!
+    const duo = demo.querySelector<HTMLElement>(`.${s.duo}`)!
+    const frames = phone.querySelector<HTMLElement>(`.${s.frames}`)!
+    const scenes = Array.from(page.querySelectorAll<HTMLElement>("[data-scene]"))
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)")
+    // Each WebP holds twelve views of the same hinged Blender model (four columns, three rows).
+    // Keep the previous pose visible while the next sheet loads.
+    const sheets: HTMLImageElement[] = []
+    let frame = 0
+    function renderFold(progress: number) {
+      const index = Math.round(progress * 60)
+      track.style.setProperty("--flat", index === 60 ? "visible" : "hidden")
+      track.style.setProperty("--fold", index === 60 ? "hidden" : "visible")
+      if (index === 0 || index === 60) {
+        phone.style.removeProperty("--cover")
+        frames.style.backgroundImage = "none"
+        return
+      }
+      const sheet = sheets[Math.floor(index / 12)]
+      if (!sheet?.naturalWidth) return
+      phone.style.setProperty("--cover", "hidden")
+      frames.style.backgroundImage = `url("${sheet.src}")`
+      frames.style.backgroundPosition = `${index % 4 * 100 / 3}% ${Math.floor(index % 12 / 4) * 50}%`
     }
-  }, [playing, still])
-  return (
-    <video ref={ref} muted playsInline loop preload="none" controls={still === true} poster={`${FILES}${name}.jpg`} className={className} style={style} aria-hidden="true" tabIndex={-1}>
-      <source src={`${FILES}${name}.mp4`} type="video/mp4" />
-    </video>
-  )
-}
-
-/** The agent's half of the split view. Its lines come in one after another when the scene starts. */
-function AgentPane({ lines, on }: { lines: Line[]; on: boolean }) {
-  return (
-    <div className="flex h-full min-w-0 flex-col bg-[#0a0e13] text-left">
-      <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-3">
-        <span className="h-2 w-2 rounded-full bg-axe-cyan shadow-[0_0_10px_rgba(0,229,255,0.8)]" />
-        <span className="text-[12px] font-semibold text-white">Cloud agent</span>
-        <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.14em] text-axe-text-muted">macOS</span>
-      </div>
-      <div key={on ? "on" : "off"} className="flex min-h-0 flex-1 flex-col justify-end gap-2.5 overflow-hidden px-4 py-4">
-        {lines.map((line, index) => {
-          const style = { animationDelay: `${250 + index * 650}ms` }
-          if (line.who === "you") {
-            return (
-              <p key={index} style={style} className={`${on ? "ca-in" : "opacity-0"} ml-6 rounded-2xl rounded-br-md bg-white/[0.08] px-3 py-2 text-[12.5px] leading-snug text-white`}>
-                {line.text}
-              </p>
-            )
+    function update() {
+      frame = 0
+      if (!page.classList.contains(s.motion)) return
+      const bounds = track.getBoundingClientRect()
+      const duration = bounds.height - stage.offsetHeight
+      const scroll = clamp((65 - bounds.top) / duration)
+      const t = clamp((scroll - .025) / .81)
+      const turn = t * t * (3 - 2 * t)
+      const positions = scenes.map(scene => scene.getBoundingClientRect())
+      track.style.setProperty("--turn", turn.toFixed(4))
+      renderFold(turn)
+      intro.inert = turn > .32
+      mirror.inert = turn < .992
+      positions.forEach(({ top, height }, index) => {
+        const travel = clamp((window.innerHeight - top) / Math.min(window.innerHeight, height))
+        scenes[index].style.setProperty("--journey", travel.toFixed(4))
+      })
+    }
+    const request = () => { if (!frame) frame = requestAnimationFrame(update) }
+    function apply() {
+      const stacked = getComputedStyle(phone).position === "relative"
+      const fits = !stacked ? window.innerHeight >= 570 :
+        window.innerHeight >= Math.max(700, Math.min(950, window.innerWidth + 370))
+      page.classList.toggle(s.motion, motion.matches && fits)
+      if (motion.matches && fits) {
+        if (!sheets.length) {
+          for (let i = 0; i < 5; i++) {
+            const sheet = new window.Image()
+            sheet.onload = request
+            sheet.src = media + "duo/fold-" + i + ".webp"
+            sheets.push(sheet)
           }
-          if (line.who === "did") {
-            return (
-              <p key={index} style={style} className={`${on ? "ca-in" : "opacity-0"} flex items-center gap-2 font-mono text-[11px] text-axe-text-muted`}>
-                <span className="text-axe-cyan">✓</span>
-                {line.text}
-              </p>
-            )
-          }
-          return (
-            <p key={index} style={style} className={`${on ? "ca-in" : "opacity-0"} text-[12.5px] leading-snug text-axe-text-secondary`}>
-              {line.text}
-            </p>
-          )
-        })}
-      </div>
-      <div className="mx-3 mb-3 flex items-center rounded-full border border-white/[0.08] px-3.5 py-2 text-[11px] text-axe-text-muted" aria-hidden="true">
-        Send follow-up
-        <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-[10px] text-white">↑</span>
-      </div>
-    </div>
-  )
+        }
+        // The cover and the open device are 84.1 and 164.6 mm wide. Use one scale on both axes.
+        const center = phone.offsetLeft + (stacked ? phone.offsetWidth / 2 : 0)
+        const x = demo.offsetLeft + duo.offsetWidth / 2 - center
+        const y = demo.offsetTop + duo.offsetHeight / 2 - phone.offsetTop - phone.offsetHeight / 2
+        track.style.setProperty("--dx", x + "px")
+        track.style.setProperty("--dy", y + "px")
+        track.style.setProperty("--scale", String(duo.offsetWidth / phone.offsetWidth * 84.1 / 164.6))
+        request()
+      } else {
+        renderFold(0)
+        intro.inert = mirror.inert = false
+        scenes.forEach(scene => scene.style.removeProperty("--journey"))
+      }
+    }
+    apply()
+    const resize = new ResizeObserver(apply)
+    for (const item of [page, phone, duo]) resize.observe(item)
+    motion.addEventListener("change", apply)
+    window.addEventListener("scroll", request, { passive: true })
+    window.addEventListener("resize", apply)
+    return () => {
+      cancelAnimationFrame(frame)
+      sheets.forEach(sheet => { sheet.onload = null })
+      resize.disconnect()
+      motion.removeEventListener("change", apply)
+      window.removeEventListener("scroll", request)
+      window.removeEventListener("resize", apply)
+    }
+  }, [])
+  return <div className={s.page} ref={root}>{children}</div>
 }
 
-/** One scene laid across the open device: the agent on the left and the clip on the right, or a clip across both. */
-function Spread({ scene, on }: { scene: Scene; on: boolean }) {
-  if (scene.wide) {
-    return <Clip name={scene.clip} playing={on} className="h-full w-full object-cover" />
-  }
+const steps = [
+  ["pair", "Pair with AXe Mirror", "Enter the one-time code from your agent. You can now open the Mac’s simulators."],
+  ["vpn", "Connect Developer VPN", "For a real device, ask the agent to start the Wireless Bridge. Join Wi-Fi or a hotspot and tap Connect VPN."],
+  ["xcode-pair", "Approve the Mac", "In Settings, open Developer Mode and select the Mac. Enter the six digits that AXe Mirror shows you."],
+  ["xcode-connected", "Xcode connected", "The Mac can now run and debug your signed app. You can switch to mobile data."],
+]
+
+function Pairing() {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const [index, setIndex] = useState(0)
+  const [clip, title, caption] = steps[index]
   return (
-    <div className="grid h-full grid-cols-2">
-      <AgentPane lines={scene.chat ?? []} on={on} />
-      <div className="relative border-l border-white/[0.08] bg-black">
-        <Clip name={scene.clip} playing={on} className="absolute inset-0 h-full w-full object-contain" />
-      </div>
-    </div>
+    <>
+      <button className={s.link} onClick={() => { setIndex(0); dialog.current?.showModal() }}>See how to pair <ChevronRight size={17} /></button>
+      <dialog className={s.dialog} aria-labelledby="pair-title" ref={dialog} onClose={() => dialog.current?.querySelector("video")?.pause()}>
+        <button aria-label="Close pairing guide" onClick={() => dialog.current?.close()}><X size={20} /></button>
+        <h3 id="pair-title">{title}</h3>
+        <p>{caption}</p>
+        <video key={clip} playsInline controls muted preload="none" src={media + clip + ".mp4"} poster={media + clip + ".jpg"} aria-label={title} />
+        <div>
+          <button disabled={!index} onClick={() => setIndex(index - 1)}>Back</button>
+          <span>{index + 1} / {steps.length}</span>
+          <button onClick={() => index === steps.length - 1 ? dialog.current?.close() : setIndex(index + 1)}>{index === steps.length - 1 ? "Done" : "Next"}</button>
+        </div>
+      </dialog>
+    </>
   )
 }
 
-/** The open, folding phone the scenes play on. */
-function Folding({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative w-full rounded-[32px] border border-white/10 bg-[#050607] p-2.5 shadow-[0_40px_120px_-30px_rgba(0,229,255,0.28)]">
-      <div className="relative overflow-hidden rounded-[22px] bg-black" style={{ aspectRatio: "1.42" }}>
-        {children}
-      </div>
-    </div>
-  )
-}
+const walkthrough = [
+  { start: 0, tap: 1.43, title: "Open AXe Mirror", detail: "On your Duo, open AXe Mirror beside the agent." },
+  { start: 1.8, tap: 3.33, title: "Connect to Mac", detail: "Choose Grok cloud Mac from your paired Macs." },
+  { start: 4.4, tap: 6.03, title: "Tap Simulators", detail: "Open the simulators on Grok cloud Mac." },
+  { start: 6.3, tap: 7.83, title: "Open iPhone 27.2", detail: "Choose the iPhone simulator that’s running on the Mac." },
+  { start: 8.05, tap: 0, title: "Connecting…", detail: "AXe Mirror is connecting to the simulator." },
+  { start: 9.4, tap: 0, title: "Opening Trips", detail: "You’re seeing the cloud Mac’s simulator. I’ll open Trips now." },
+]
 
-function Source({ scene }: { scene: Scene }) {
-  return (
-    <p className="flex items-center justify-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-axe-text-muted">
-      <span className={`h-1.5 w-1.5 rounded-full ${scene.real ? "bg-[#28C840]" : "bg-[#FEBC2E]"}`} />
-      {scene.source}
-    </p>
-  )
-}
-
-/** A scene on a narrow screen: the clip alone in a phone, with the agent's last word above it. */
-function Narrow({ scene, on }: { scene: Scene; on: boolean }) {
-  const said = [...(scene.chat ?? [])].reverse().find((line) => line.who !== "did")
-  return (
-    <div className="mt-8">
-      {scene.wide ? (
-        <Folding>
-          <Clip name={scene.clip} playing={on} className="h-full w-full object-cover" />
-        </Folding>
-      ) : (
-        <>
-          {said ? (
-            <p className={`mx-auto mb-4 max-w-sm rounded-2xl border border-white/[0.08] bg-white/[0.04] px-4 py-3 text-sm leading-snug ${said.who === "you" ? "text-white" : "text-axe-text-secondary"}`}>
-              <span className="mb-1 block font-mono text-[10px] uppercase tracking-[0.14em] text-axe-cyan">{said.who === "you" ? "You" : "Cloud agent"}</span>
-              {said.text}
-            </p>
-          ) : null}
-          <div className="mx-auto w-[74%] max-w-[300px] rounded-[34px] border border-white/10 bg-[#050607] p-2 shadow-[0_30px_80px_-30px_rgba(0,229,255,0.3)]">
-            <Clip name={scene.clip} playing={on} className="block w-full rounded-[26px] bg-black object-cover" style={{ aspectRatio: String(scene.ratio) }} />
-          </div>
-        </>
-      )}
-      <div className="mt-4">
-        <Source scene={scene} />
-      </div>
-    </div>
-  )
-}
-
-/** The device at the top of the page. It plays while it is on screen. */
-export function HeroDevice({ scene }: { scene: Scene }) {
-  const [ref, inView] = useInView<HTMLDivElement>("-10% 0px -10% 0px")
-  const wide = useMatch("(min-width: 768px)")
-  return (
-    <div ref={ref}>
-      <div className="hidden md:block">
-        <Folding>
-          <Spread scene={scene} on={inView && wide === true} />
-        </Folding>
-      </div>
-      <div className="md:hidden">
-        <Narrow scene={scene} on={inView && wide === false} />
-      </div>
-    </div>
-  )
-}
-
-/**
- * Chapters that scroll past a device that stays put. The chapter crossing the middle of the screen
- * decides what the device shows. On a narrow screen each chapter carries its own device instead.
- */
-export function Story({ chapters, from = 1 }: { chapters: ChapterData[]; from?: number }) {
-  const [active, setActive] = useState(0)
-  const desktop = useMatch("(min-width: 1024px)")
-  const [frame, near] = useInView<HTMLDivElement>("-20% 0px -20% 0px")
-  const items = useRef<(HTMLElement | null)[]>([])
+export function MirrorDemo() {
+  const [mode, setMode] = useState<"list" | "sheet" | "agent">("list")
+  const [guide, setGuide] = useState(true)
+  const [playing, setPlaying] = useState(false)
+  const [chapter, setChapter] = useState(0)
+  const container = useRef<HTMLDivElement>(null)
+  const player = useRef<HTMLVideoElement>(null)
+  const current = walkthrough[chapter]
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index))
-        }
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    )
-    items.current.forEach((element) => element && observer.observe(element))
+    if (!guide) return
+    const film = player.current!
+    const mirror = container.current!
+    const still = matchMedia("(prefers-reduced-motion: reduce)")
+    let visible = false
+    function update() {
+      if (!visible || mirror.inert) film.pause()
+      else if (!still.matches && film.currentTime === 0) film.play().catch(() => {})
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= .8
+      update()
+    }, { threshold: .8 })
+    // The opening scene stays on screen while the device unfolds. Wait for its controls.
+    const opening = new MutationObserver(update)
+    opening.observe(mirror, { attributes: true, attributeFilter: ["inert"] })
+    observer.observe(film)
+    return () => {
+      opening.disconnect()
+      observer.disconnect()
+    }
+  }, [guide])
+
+  function playGuide(jump: boolean) {
+    const film = player.current!
+    if (!jump && !film.paused) return film.pause()
+    if (jump && current.tap > film.currentTime) film.currentTime = current.tap - .18
+    film.play().catch(() => {})
+  }
+
+  function finishGuide() {
+    setGuide(false)
+    setPlaying(false)
+    setChapter(0)
+  }
+
+  const watching = mode === "agent"
+  const sheet = mode === "sheet"
+  return (
+    <div className={s.mirror} ref={container}>
+      <div className={s.words}>
+        <p className={s.label}>{guide && current.tap ? `${chapter + 1} of 4 · ${current.title}` : "AXe Mirror"}</p>
+        <h2>Stream the <br /><span>simulator.</span></h2>
+        <p className={s.body}>Trips runs on the cloud Mac. AXe Mirror streams the simulator to your Duo and sends your taps back to the Mac.</p>
+        <Pairing />
+      </div>
+      <div className={s.demo}>
+        <div className={s.duo}>
+          <div className={s.display}>
+            <div className={s.chat}>
+              <strong><span /> Grok Build</strong>
+              <p>Add ticket scanning to Trips and test it.</p>
+              <span><Check /> Built on cloud Mac</span>
+              <span><Check /> Simulator running</span>
+              <div aria-live="polite">{guide ? current.detail : sheet ? "The scanner needs an iPhone camera. Let’s try it on your phone." : watching ? "I’ll check the new button, then open the Lisbon trip." : "The new button is ready. Try it in the simulator."}</div>
+              {guide ? (
+                current.tap > 0
+                  ? <button onClick={() => playGuide(true)}><Hand /> {current.title}</button>
+                  : <strong className={s.receiving}>{current.title}</strong>
+              ) : sheet ? <a href="#vpn">Connect iPhone <ArrowDown /></a> :
+                <button onClick={() => setMode(watching ? "list" : "sheet")}>
+                  <Hand /> {watching ? "Take control" : "Tap Scan ticket"}
+                </button>}
+            </div>
+            <div className={s.glass}>
+              {guide ? (
+                <div className={s.guide}>
+                  <video ref={player} playsInline muted preload="metadata" src={media + "open-mirror.mp4"}
+                    poster={media + "mirror-home.webp"} aria-label="Open AXe Mirror, connect to Grok cloud Mac and select the running iPhone simulator."
+                    onTimeUpdate={event => {
+                      const now = event.currentTarget.currentTime
+                      setChapter(walkthrough.filter(step => step.start <= now).length - 1)
+                    }}
+                    onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={finishGuide} />
+                  {current.tap > 0 && <button aria-label={current.title} onClick={() => playGuide(true)} />}
+                </div>
+              ) : (
+                <div className={s.stream}>
+                  {watching ? (
+                    <video autoPlay muted playsInline controls src={media + "agent.mp4"} onEnded={() => setMode("list")} aria-label="Grok Build tests the scanner and opens Lisbon in Trips" />
+                  ) : (
+                    <>
+                      <Image src={media + "list.webp"} width={720} height={1242} alt="Trips in AXe Mirror" />
+                      {sheet && <Image src={media + "sheet.webp"} width={720} height={1242} alt="Camera unavailable. Ticket scanning needs the camera on an iPhone." />}
+                      <button className={sheet ? s.cancel : s.tap} aria-label={sheet ? "Cancel" : "Scan ticket"} onClick={() => setMode(sheet ? "list" : "sheet")} />
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        {(!guide || chapter === walkthrough.length - 1) && (
+          <p className={s.live}><span /> Live simulator · Grok cloud Mac</p>
+        )}
+        {guide ? (
+          <div className={s.guideControls}>
+            <button onClick={() => playGuide(false)}>
+              {playing ? <Pause /> : <CirclePlay />} {playing ? "Pause" : "Play"} walkthrough
+            </button>
+            <button onClick={finishGuide}>Skip <ChevronRight /></button>
+          </div>
+        ) : (
+          <div className={s.guideControls}>
+            <button className={s.watch} onClick={() => setMode(watching ? "list" : "agent")}>
+              {watching ? <X size={18} /> : <CirclePlay size={18} />}
+              {watching ? "Return to demo" : "Watch Grok test the app"}
+            </button>
+            <button onClick={() => { setMode("list"); setGuide(true) }}><RotateCcw /> Replay connection</button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const actions = [
+  { at: 0, text: "Agent builds Trips on the cloud Mac" },
+  { at: 1.95, text: "Agent installs Trips on your iPhone" },
+  { at: 4.5, text: "Agent opens Trips" },
+  { at: 6.35, text: "Agent taps Scan ticket remotely" },
+  { at: 8.45, text: "You scan the Lisbon ticket" },
+]
+
+export function Scan() {
+  const video = useRef<HTMLVideoElement>(null)
+  const [state, setState] = useState<"play" | "pause" | "replay">("play")
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    const player = video.current!
+    const still = matchMedia("(prefers-reduced-motion: reduce)")
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= .75 && !still.matches && player.currentTime === 0) {
+        player.play().catch(() => {})
+      } else if (!entry.isIntersecting) player.pause()
+    }, { threshold: [0, .75] })
+    observer.observe(player)
     return () => observer.disconnect()
   }, [])
 
+  function sync() {
+    const time = video.current!.currentTime
+    setStep(time >= 12.65 ? actions.length : actions.filter(action => time >= action.at).length - 1)
+  }
+
   return (
-    <div ref={frame} className="mx-auto max-w-7xl px-4 sm:px-6 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,8fr)] lg:gap-14 lg:px-8">
-      <div>
-        {chapters.map((chapter, index) => (
-          <section
-            key={chapter.title}
-            ref={(element) => {
-              items.current[index] = element
-            }}
-            data-index={index}
-            className="flex flex-col justify-center py-14 lg:min-h-[92vh] lg:py-0"
-          >
-            <div className={`transition-all duration-700 ${desktop && active !== index ? "lg:translate-y-2 lg:opacity-30" : "opacity-100"}`}>
-              <p className="font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">
-                <span className="mr-3 text-axe-text-muted">{String(index + from).padStart(2, "0")}</span>
-                {chapter.kicker}
-              </p>
-              <h3 className="mt-4 text-4xl font-bold leading-[1.05] tracking-tight text-white sm:text-5xl">{chapter.title}</h3>
-              <p className="mt-5 max-w-md text-lg leading-relaxed text-axe-text-secondary">{chapter.body}</p>
-              {chapter.stat ? (
-                <p className="mt-7 flex items-baseline gap-3">
-                  <span className="text-4xl font-bold tracking-tight text-white">{chapter.stat.value}</span>
-                  <span className="max-w-[15rem] text-sm leading-snug text-axe-text-muted">{chapter.stat.label}</span>
-                </p>
-              ) : null}
-            </div>
-            <div className="lg:hidden">
-              <Narrow scene={chapter.scene} on={desktop === false && near && active === index} />
-            </div>
-          </section>
-        ))}
+    <section className={s.device} data-scene="" id="iphone">
+      <div className={s.words}>
+        <p className={s.label}><Cloud size={20} /> Grok Build on the cloud Mac</p>
+        <h2>The agent taps.<br /> <span>You scan.</span></h2>
+        <p className={s.body}>The agent uses Xcode on the cloud Mac to build Trips and install it on your paired iPhone.</p>
+        <ol className={s.actions}>
+          {actions.map(({ text }, index) => (
+            <li key={text} aria-current={index === step ? "step" : undefined} data-done={index < step}>
+              <CircleCheck size={19} />{text}
+            </li>
+          ))}
+        </ol>
+        <button className={s.watch} onClick={() => {
+          const player = video.current!
+          if (player.paused) player.play().catch(() => {})
+          else player.pause()
+        }}>
+          {state === "pause" ? <Pause size={16} /> : state === "play" ? <Play size={16} /> : <RotateCcw size={16} />}
+          {state === "pause" ? "Pause demo" : state === "play" ? "Play demo" : "Replay demo"}
+        </button>
       </div>
-
-      <div className="hidden lg:block">
-        <div className="sticky top-0 flex h-screen flex-col justify-center gap-5 py-20">
-          <Folding>
-            {chapters.map((chapter, index) => (
-              <div key={chapter.title} className={`absolute inset-0 transition-all duration-700 ease-out ${active === index ? "scale-100 opacity-100" : "pointer-events-none scale-[0.985] opacity-0"}`}>
-                <Spread scene={chapter.scene} on={desktop === true && near && active === index} />
-              </div>
-            ))}
-          </Folding>
-          <Source scene={chapters[active].scene} />
-          <div className="flex justify-center gap-1.5" aria-hidden="true">
-            {chapters.map((chapter, index) => (
-              <span key={chapter.title} className={`h-1 rounded-full transition-all duration-500 ${active === index ? "w-8 bg-axe-cyan" : "w-2 bg-white/15"}`} />
-            ))}
-          </div>
-        </div>
+      <div className={s.scan}>
+        <video ref={video} src={media + "desk.mp4"} muted playsInline preload="none" poster={media + "desk.webp"}
+          aria-label="Trips appears on the iPhone Home Screen. The agent opens Trips and taps Scan ticket. You scan the Lisbon ticket to open the booking."
+          onPlay={sync} onTimeUpdate={sync} onPlaying={() => setState("pause")} onEnded={() => setState("replay")} onPause={() => setState("play")} />
       </div>
-    </div>
-  )
-}
-
-/** Brings its children up into place the first time they come on screen. */
-export function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
-  const [ref, seen] = useInView<HTMLDivElement>("0px 0px -12% 0px", true)
-  return (
-    <div ref={ref} style={{ transitionDelay: `${delay}ms` }} className={`ca-reveal transition-all duration-700 ease-out ${seen ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0"} ${className}`}>
-      {children}
-    </div>
-  )
-}
-
-/** A number that counts up to its value the first time it comes on screen. */
-export function CountUp({ to, suffix = "" }: { to: number; suffix?: string }) {
-  const [ref, seen] = useInView<HTMLSpanElement>("0px", true)
-  const [value, setValue] = useState(to)
-  useEffect(() => {
-    if (!seen || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const started = performance.now()
-    let frame = 0
-    const tick = (now: number) => {
-      const progress = Math.min(1, (now - started) / 1100)
-      setValue(Math.round(to * (1 - Math.pow(1 - progress, 3))))
-      if (progress < 1) frame = requestAnimationFrame(tick)
-    }
-    setValue(0)
-    frame = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(frame)
-  }, [seen, to])
-  return (
-    <span ref={ref} className="tabular-nums">
-      {value}
-      {suffix}
-    </span>
+    </section>
   )
 }
