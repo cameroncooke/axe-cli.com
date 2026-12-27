@@ -39,11 +39,9 @@
 }
 .links { margin-top: 36px; gap: 30px; }
 .links a, .link, .home a { font-size: 16px; min-height: 46px; width: fit-content; }
-.primary { background: #4be4fa; color: #021117; border-radius: 40px; padding: 0 22px; }
-.primary:hover { background: #9cf4ff; }
 .link, .home a { margin-top: 16px; color: var(--ice); }
 .page :is(button, a, summary):focus-visible { outline: 3px solid var(--ice); outline-offset: 5px; }
-.page :is(button, a):hover:not(.primary) { color: #a4f6ff; }
+.page :is(button, a):hover { color: #a4f6ff; }
 .track { position: relative; --turn: 0; }
 .stage { position: relative; }
 .intro, .mirror, .device, .home {
@@ -71,17 +69,21 @@
 .trails {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 9px #00d9ff8c);
   mask-image: linear-gradient(110deg, transparent 28%, black 66%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .trails g { animation: wave 9s ease-in-out infinite alternate; transform-origin: 69% 63%; }
-  .trails g:nth-of-type(2) { animation-delay: -7s; animation-direction: alternate-reverse; }
-  .trails g:nth-of-type(3) { animation-delay: -3s; }
+  .trails { animation: wave 5s ease-in-out infinite alternate; transform-origin: 69% 63%; }
   @keyframes wave {
-    from { transform: rotate(-3deg) scaleY(.91); }
-    to { transform: rotate(4deg) scaleY(1.14); }
+    from { transform: rotate(-5deg) scaleY(.85); }
+    to { transform: rotate(6deg) scaleY(1.18); }
   }
+  .model { animation: arrive 1.3s cubic-bezier(.22,.68,.24,1) backwards, drift 3.8s ease-in-out infinite alternate; }
+  .connected { animation: connect .7s .8s ease-out backwards; }
+  @keyframes arrive {
+    from { opacity: 0; transform: translate(-50%, -44%) scale(.93); }
+  }
+  @keyframes drift { to { translate: 0 calc(-1.4% * (1 - var(--turn))); } }
+  @keyframes connect { from { opacity: 0; translate: 0 16px; } }
 }
 .product {
   position: absolute;
@@ -101,7 +103,7 @@
   transform: translate(-50%, -50%);
 }
 .model img { width: 100%; }
-.frames { position: absolute; inset: 0; background-size: 400% 300%; }
+.frames { position: absolute; inset: 0; width: 100%; height: 100%; }
 .motion .product img { visibility: var(--cover, inherit); }
 .connected {
   position: absolute;
@@ -189,9 +191,10 @@
 }
 @keyframes touch { 0% { box-shadow: 0 0 0 0 #fffc; } 75%,100% { box-shadow: 0 0 0 2.2cqw #fff0; } }
 .watch { margin: 26px auto 0; color: #b5c5dd; font-size: 15px; min-height: 44px; }
-.anchor { position: absolute; bottom: calc(100svh - 65px); scroll-margin-top: 65px; }
+.anchor { position: absolute; top: max(540px, 100svh - 65px); height: calc(100svh - 65px); width: 0; pointer-events: none; scroll-margin-top: 65px; }
+.motion .anchor { top: auto; bottom: 0; }
 .motion .track {
-  height: 230svh;
+  height: 210svh;
   --align: min(1, var(--turn) * 1.12);
   --open: clamp(0, var(--turn) * 3.2 - 2.2, 1);
 }
@@ -264,30 +267,11 @@
 .pairStatus span { grid-area: 1 / 1; display: flex; align-items: center; gap: .5em; white-space: nowrap; }
 .pairStatus span:first-child { opacity: calc(1 - var(--linked)); }
 .pairStatus span:last-child { opacity: var(--linked); color: #63f197; }
-.device { min-height: 104svh; }
-.device h2 { font-size: min(5.05vw,73px); }
+.device { min-height: calc(100svh - 65px); padding: 3svh 0; display: grid; grid-template-columns: 44% 53%; scroll-margin-top: 65px; }
+.device h2 { font-size: min(4.35vw,61px); }
 .device h2 span { background-image: linear-gradient(110deg,#ffc67c,#ff7258 60%,#f84785); }
-.device .words { width: 48%; z-index: 1; }
+.device .words { width: 100%; }
 .device .body { max-width: 21em; }
-.actions { margin-top: 30px; text-align: left; }
-.actions li { display: flex; gap: .8em; align-items: center; margin: .85em 0; color: #8593a9; font-size: clamp(15px,1.28vw,20px); }
-.actions li svg { flex: none; }
-.actions li[aria-current] { color: #fff; }
-.actions li:not([data-done=true]) svg path { display: none; }
-.actions li[aria-current] svg { color: #ffc67c; fill: #ffc67c; filter: drop-shadow(0 0 6px #fa834b); }
-.actions li[data-done=true] { color: #dbe7fd; }
-.actions li[data-done=true] svg { color: #64edb4; }
-.device .watch { margin: 20px 0 0; color: var(--ice); }
-.scan {
-  position: absolute;
-  right: -10%;
-  width: min(68%, 97svh);
-  transform: translateY(calc(60px - 60px * var(--journey, 1)));
-  mask-image: linear-gradient(90deg,transparent,black 11%,black 91%,transparent),
-    linear-gradient(transparent, black 5%, black 92%, transparent);
-  mask-composite: intersect;
-}
-.scan video { width: 100%; aspect-ratio: 1440 / 1254; }
 .home {
   width: min(91vw, 1340px, 148svh);
   text-align: center;
@@ -296,7 +280,7 @@
   gap: clamp(30px, 5svh, 70px);
   padding: 64px 0;
 }
-.home h2 { font-size: min(5.35vw,80px,9svh); }
+.home h2 { font-size: min(4.45vw,68px,8svh); }
 .home .body { margin: 24px auto 0; max-width: 34em; text-wrap: balance; }
 .home .links { justify-content: center; margin-top: 12px; }
 .home a { margin-top: 0; }
@@ -305,6 +289,7 @@
   .home .links { margin-top: 3px; }
   .home .body { margin-top: 14px; font-size: clamp(16px, 1.65vw, 2.7svh); }
 }
+.setup > .body { max-width: 32em; margin: 1.2em auto 0; }
 .setup { padding: 120px 24px; background: radial-gradient(ellipse 54% 40% at 50% 30%,#005b872b,transparent); }
 .faq { max-width: 770px; margin: 80px auto 0; text-align: left; }
 .faq details { border-top: 1px solid #c2d4ff2b; scroll-margin-top: 80px; }
@@ -331,7 +316,6 @@
   .page { --width: 90vw; }
   .links { gap: 18px; }
   .links a, .link, .home a { font-size: 14px; }
-  .primary { padding: 0 16px; }
   .body { font-size: 17px; }
   .headline .body { max-width: 92%; }
   .connected { right: -16%; }
@@ -359,8 +343,9 @@
   .links a { min-height: 42px; }
   .product { position: relative; left: auto; transform: none; width: min(59%, 28svh); }
   .connected { right: -20%; font-size: 5.7cqw; }
-  .ambient { top: 36%; }
+  .ambient { top: 36%; mask-image: linear-gradient(transparent, black 22% 80%, transparent); }
   .trails { mask-image: none; }
+  .connected { backdrop-filter: none; }
   .motion .product { --center: 0%; }
   .motion .mirror .words { opacity: calc(var(--turn) * 3 - 1.36); transform: none; }
   .motion .intro, .motion .mirror { padding: 0; }
@@ -378,18 +363,18 @@
   .vpn h2 { font-size: min(8.6vw, 52px); max-width: 95vw; margin: auto; }
   .vpn .body { margin-bottom: 42px; padding: 0 8px; }
   .pairStatus { font-size: 12px; }
-  .device { margin: 82px auto 0; gap: 6px; padding: 0; scroll-margin-top: 78px; }
+  .device { display: flex; margin: 82px auto 0; gap: 28px; padding: 0; scroll-margin-top: 78px; }
   .device h2 { font-size: min(9vw,52px); }
   .device h2 br { display: inline; }
-  .actions { margin: 20px auto 0; width: fit-content; }
-  .actions li { font-size: clamp(13px,3.8vw,17px); margin: .45em 0; }
-  .device .watch { margin: 6px auto 0; }
-  .scan { position: relative; right: auto; width: min(102vw, 58svh); }
   .home { margin-top: 26px; width: var(--width); }
   .home .links { gap: 4px 14px; }
   .home a { margin: 0; gap: 2px; }
   .setup { padding: 86px 20px; }
   .faq { margin-top: 55px; }
+}
+@media (max-width: 760px) and (max-height: 760px) {
+  .product { width: min(59%, 24svh); }
+  .intro { gap: 45px; }
 }
 @media (max-width: 390px) {
   :global(header):has(+ main .page) nav { gap: 8px; }
@@ -398,7 +383,6 @@
   :global(header):has(+ main .page) > div { padding-inline: 9px; }
   .links { gap: 12px; }
   .links a { font-size: 13px; }
-  .primary { padding: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tap::after { animation: none; }

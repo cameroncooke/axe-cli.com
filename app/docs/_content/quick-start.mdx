@@ -1,8 +1,10 @@
 <PageHeader
   breadcrumbs={["Docs", "Getting Started", "Quick Start"]}
   title="Quick Start"
-  lede="Find a simulator, read the current UI, tap a control, type text and capture the result."
+  lede="Control a simulator or device from the CLI, or connect to a remote simulator from a Mac, iPhone or iPad."
 />
+
+[Install AXe](/docs/installation) on the Mac you want to use. For agents, scripts and CI/CD, start with the CLI below. If you prefer the apps, [connect from another device](#connect-from-another-device).
 
 ## 1. Find a target
 
@@ -10,14 +12,14 @@
 axe list-simulators
 ```
 
-Copy the UDID of a booted simulator and keep it in your shell:
+Copy the UDID of a booted simulator. For a paired iPhone or iPad, use the hardware UDID from `axe list-devices`. Replace `YOUR_UDID` with the ID you copied.
 
 ```shell
-export UDID=<UDID>
+export UDID="YOUR_UDID"
 axe doctor --udid "$UDID"
 ```
 
-For a physical iPhone or iPad, run `axe list-devices` and use the hardware UDID it prints. Every command below works the same way on a device.
+If you use a coding agent, [enable agent mode](#using-an-ai-agent). Otherwise, open the app you want to test and use its controls in the examples below.
 
 ## 2. Read the screen
 
@@ -86,6 +88,25 @@ axe tap --agent --snapshot-id "$SNAPSHOT_ID" --ref e9 --udid "$UDID"
 ```
 
 Install the skill with `axe init` and read [Agent Mode](/docs/agent-mode).
+
+## Connect from another device
+
+**On the Mac that runs the simulator**, choose one way to start AXe Server.
+
+- **AXe for Mac** — Turn on **AXe Server** in the menu bar. Choose **Pair a Device** to show the pairing code.
+- **CLI** — On a headless or cloud Mac, run the following commands. Leave the pairing command running until the viewer connects.
+
+```shell
+axe remote service start server
+axe remote pair
+```
+
+**On the viewing device**, use the code from the first Mac.
+
+- **iPhone or iPad** — Open [AXe Mirror](/docs/mirror#get-the-app) and scan the QR code or enter the code. Tap **Connect** on the paired Mac, then **Simulators**, and choose a simulator.
+- **Another Mac** — In [AXe for Mac](/docs/axe-for-mac), choose **Connect to Another Mac**, enter the code and select a simulator in the sidebar.
+
+You can now control the simulator from the viewer. It still runs on the first Mac. To run and debug the app on your physical device from a different network, set up [Developer VPN](/docs/developer-vpn).
 
 ## Related
 

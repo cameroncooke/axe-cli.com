@@ -2,7 +2,7 @@
   breadcrumbs={["Docs", "AI Agents", "Agent Mode"]}
   title="Agent Mode"
   lede="Add --agent and every UI read and action is checked. A capture returns compact rows with a ref for each control; an action names a ref, AXe checks the control is still the one the agent saw, sends the input and returns the settled screen."
-  meta={["No model or API key", "Simulators and iPhone Duo", "JSON by default"]}
+  meta={["No model or API key", "Simulators and devices", "JSON by default"]}
 />
 
 Agent mode is for AI agents that drive AXe one command at a time. It removes the two most common agent failures: tapping the wrong control after the layout moved, and spending a second call to see what an action did.
@@ -144,7 +144,7 @@ A successful reply proves the input was delivered, not that the app did what you
 
 Agent results are `axe.output.agent-result` JSON by default; `axe --output text` prints the same result compactly. `navigation` and `reading` use schema version 2; `full` uses version 1. `AXE_TIMING=1` prints a phase table to stderr after each agent command.
 
-Agent mode runs on simulators, including every screen of the iPhone Duo. On a physical device it returns `unsupportedOnDevice`.
+Agent mode works on simulators, including both screens of the iPhone Duo. Since AXe 2.3, you can also use a [paired iPhone or iPad](/docs/physical-devices). Pass its hardware UDID to the same commands. Reading a web page with `describe-ui --agent --web` requires a simulator.
 
 ## Related
 

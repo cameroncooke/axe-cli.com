@@ -94,7 +94,7 @@ export default function Orbit() {
             </g>
           ))}
         </svg>
-        <div className={styles.mac}><Cloud strokeWidth={1.7} />Cloud Mac</div>
+        <div className={styles.mac}><Cloud strokeWidth={1.7} />Xcode on Mac</div>
         <div className={styles.phone}><Smartphone strokeWidth={1.7} />Your iPhone</div>
       </div>
     </div>

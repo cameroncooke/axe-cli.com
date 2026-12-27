@@ -49,7 +49,9 @@ An accessibility read is a new request to the device each time. It takes about 1
 
 | Supported | Notes |
 |-----------|-------|
-| `screenshot`, `describe-ui` (including `--point`) | |
+| [Agent mode](/docs/agent-mode) with `--agent` | Use the hardware UDID to read controls, check each target and get the updated screen after input. |
+| `screenshot`, `describe-ui` (including `--point`), `displays` | |
+| `slider` | AXe reads the value after each move. |
 | `tap` by point or `--id`, `--label`, `--value`, with `--wait-timeout` | `--hold`, `--count 2` and `--touches 2` too. |
 | `tap --semantic-press --id` | Native checkboxes; prints `Switch <id>: off -> on`. |
 | `swipe`, `drag`, `draw`, `gesture` | Presets and coordinate gestures. |
@@ -61,7 +63,7 @@ An accessibility read is a new request to the device each time. It takes about 1
 | `record-video`, `stream-video` | Including native `--format h264`. |
 | `settings` | Everything except the status bar. |
 
-Refused with `unsupportedOnDevice`: agent mode, `--input-mode selected` and the screen options, `displays`, `shutdown`, `hinge`, `clipboard`, `slider`, `button side-button` and `apple-pay`, the `swipe-from-right-edge` preset, and a `touch` without both `--down` and `--up`. The bottom-edge preset is unavailable in landscape with the camera on the right, and the left-edge preset upside down.
+AXe returns `unsupportedOnDevice` for `describe-ui --agent --web`, `--input-mode selected`, simulator screen options, `shutdown`, `hinge`, `clipboard`, `button side-button` and `button apple-pay`. A standalone `touch` requires both `--down` and `--up`.
 
 ## Locking
 
@@ -86,7 +88,7 @@ Devices use the same codes as simulators: another command on the device is `busy
 
 ## How it works
 
-AXe uses the connection that Xcode's CoreDevice manages; it does not create its own tunnel. It checks the device's identity before opening any service, and a per-device broker process keeps the session open across commands, so a warm command opens no new connection. A command skips the readiness check when the broker sent input in the last 25 seconds.
+The CLI uses the device connection that Xcode manages through CoreDevice. For a Mac on another network, set up [Developer VPN](/docs/developer-vpn) in AXe Mirror. It checks the device's identity before opening any service, and a per-device broker process keeps the session open across commands, so a warm command opens no new connection. A command skips the readiness check when the broker sent input in the last 25 seconds.
 
 | Capability | Device service |
 |------------|----------------|

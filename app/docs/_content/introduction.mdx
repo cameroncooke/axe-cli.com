@@ -1,21 +1,26 @@
 <PageHeader
   breadcrumbs={["Docs"]}
   title="AXe documentation"
-  lede="AXe is a command-line toolbox for building iOS apps with agents. It automates iOS simulators, including the dual-screen iPhone Duo simulator, and connected iPhones and iPads: it reads the accessibility tree, sends taps, typing, gestures and hardware buttons, captures screenshots and video, and changes device settings. Agent mode gives AI agents checked, stateful control of the UI. AXe Mirror puts a simulator on your iPhone or iPad, and Builds installs your app on it."
-  meta={["AXe 2", "macOS 14+", "Xcode 26 and 27", "GPL-3.0"]}
+  lede="AXe lets coding agents, scripts and CI/CD jobs control iOS simulators and real devices. You can also stream a simulator, install a signed build or connect your device to remote Xcode."
+  meta={["AXe CLI", "AXe for Mac", "AXe Mirror", "GPL-3.0"]}
 />
 
 ## What AXe does
 
-AXe is one binary you install with Homebrew. It has three tools:
+Choose how you want to work on the Mac that runs your simulator or connects to your device.
 
-- **UI automation.** Read the screen and drive it. Every command names its target with `--udid`, and the same commands work on a simulator, an iPhone Duo simulator and a paired iPhone or iPad. Use it from a terminal, a shell script, a CI job or an AI agent, so your agent can test its own work.
-- **Mirror.** `axe remote` shows your Mac's simulators in the free AXe Mirror app on an iPhone or iPad and sends your touches back, so the simulator your agent is using is in your hand wherever you are.
-- **Builds.** `axe remote build` builds your app, signs it for your devices and offers it in AXe Mirror, which installs the real app on your phone.
+- **[AXe CLI](/docs/installation#install-with-homebrew)** is the command-line tool for coding agents, scripts, CI/CD and headless Mac runners. Use `axe` to read the screen, send input and check the result. Automation alone requires no companion app.
+- **[AXe for Mac](/docs/axe-for-mac)** is the easiest way to start on your desktop Mac. Turn on AXe Server or Wireless Bridge in the menu bar. The built-in viewer lets you control another Mac’s simulator and browse its builds. The app includes `axe`.
 
-Mirror and Builds also come as [AXe for Mac](/docs/axe-for-mac), a menu bar app with the same `axe` inside: switches where the command line has commands, and a window for another Mac's simulators. Use either, or both.
+On Apple silicon, either option can host a remote session. They use the same services and paired devices, so you can also use both.
 
-AXe works with any agent that can run a command, and needs none.
+### Connect from an iPhone or iPad
+
+**[AXe Mirror](/docs/mirror)** is the optional iPhone and iPad client. Pair it with your Mac to control a simulator or install a signed build. Set up [Developer VPN](/docs/developer-vpn) when you want Xcode on the Mac to run or debug your app on the device itself.
+
+[Choose an installation](/docs/installation) or [start your first session](/docs/quick-start).
+
+## What you can automate
 
 <div className="feature-grid">
   <div className="feature-card">
@@ -49,22 +54,23 @@ AXe works with any agent that can run a command, and needs none.
     <p>`--agent` checks every action against the screen the agent saw and returns the settled screen. The AXe skill teaches agents to use it.</p>
   </div>
   <div className="feature-card">
-    <div className="feature-kicker">Mirror</div>
-    <h3>Your simulator, in your hand</h3>
-    <p>`axe remote` streams a simulator to the AXe Mirror app on an iPhone or iPad, live, with touch. Encrypted from end to end.</p>
+    <div className="feature-kicker">Remote access</div>
+    <h3>Simulator streaming</h3>
+    <p>Stream a simulator to another Mac, iPhone or iPad. Your input goes back to the Mac that runs it.</p>
   </div>
   <div className="feature-card">
-    <div className="feature-kicker">Builds</div>
-    <h3>The real app, on your phone</h3>
-    <p>`axe remote build` archives, signs and publishes your app, and AXe Mirror installs it over the pairing alone.</p>
+    <div className="feature-kicker">Distribution</div>
+    <h3>Install builds</h3>
+    <p>`axe remote build` uses Xcode to sign an ad hoc build and publishes it to AXe Mirror. Install it on a registered iPhone or iPad with AXe Mirror.</p>
   </div>
 </div>
 
 ## A first session
 
+With the CLI installed, run `axe list-simulators` and copy the UDID of a booted simulator. Replace `YOUR_UDID` with that value. Use the labels and fields in your own app.
+
 ```shell
-axe list-simulators                       # find a booted simulator's UDID
-export UDID=<UDID>
+export UDID="YOUR_UDID"
 axe describe-ui --udid "$UDID"            # accessibility tree as JSON
 axe tap --label "Continue" --udid "$UDID"
 axe type 'Hello world' --udid "$UDID"
@@ -92,7 +98,8 @@ Read [Agent Mode](/docs/agent-mode) before connecting an AI agent to AXe, and in
 - [Installation](/docs/installation)
 - [Quick Start](/docs/quick-start)
 - [Command Reference](/docs/command-reference)
-- [AXe Mirror and Builds](/docs/mirror)
+- [AXe Mirror](/docs/mirror)
+- [Install builds](/docs/mirror#install-your-builds)
 - [AXe for Mac](/docs/axe-for-mac)
 - [Developer VPN](/docs/developer-vpn)
 - [Output & Errors](/docs/output-and-errors)

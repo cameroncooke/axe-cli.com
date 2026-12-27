@@ -1,18 +1,18 @@
 <PageHeader
   breadcrumbs={["Docs", "Remote", "AXe for Mac"]}
   title="AXe for Mac"
-  lede="A menu bar app that runs AXe's remote services for you, so the simulators and builds on your Mac are there when you pick up your iPhone or iPad, with no terminal left open. It also shows another Mac's simulators and builds in a window."
+  lede="Use AXe for Mac on your desktop to start remote services from the menu bar. Its built-in viewer lets you control another Mac’s simulators and browse its builds."
   meta={["Apple silicon, macOS 14.5 or later", "Free and open source", "Updates itself"]}
 />
 
 ## Overview
 
-AXe for Mac is the same thing as `axe remote`, with switches. It has two services, and a switch for each:
+Choose the services you need on the Mac that hosts your session.
 
-- **AXe Server** shares this Mac's simulators and builds with the [AXe Mirror app](/docs/mirror) on your iPhone or iPad.
-- **Wireless Bridge** keeps Xcode connected to an iPhone that has left your network. It is in beta. See [Developer VPN](/docs/developer-vpn).
+- **AXe Server** shares this Mac’s simulators and builds with [AXe Mirror](/docs/mirror) on iPhone or iPad and with AXe for Mac on another Mac.
+- **Wireless Bridge** lets Xcode reach a remote iPhone or iPad through [Developer VPN](/docs/developer-vpn). This feature is in beta.
 
-The app starts nothing of its own. Each switch runs an `axe remote` command, and everything it shows comes from `axe remote status`. So the app, a terminal and a coding agent all see and run the same services, with the same paired devices. Use the app, the command line, or both.
+The menu and the [CLI](/docs/remote-services) control the same services and use the same paired devices. On a headless Mac, you can run the services with the CLI alone.
 
 <img src="/docs/mac/menu.png" alt="The AXe menu: a switch each for AXe Server and Wireless Bridge, what each is doing, recent activity, and Pair a Device, Connect to Another Mac, Settings, About and Quit." width={348} />
 
@@ -22,7 +22,7 @@ The app starts nothing of its own. Each switch runs an `axe remote` command, and
 2. Open it and drag AXe to Applications.
 3. Open AXe. Its icon appears in the menu bar.
 
-The app has its own copy of `axe` inside, the one it was released with, and the Wireless Bridge beside it, so nothing else needs installing. You do not need Homebrew's `axe` as well, though the two live together happily.
+The app includes `axe` and Wireless Bridge. A separate Homebrew installation is optional. For Terminal access, see [The app and the command line](#the-app-and-the-command-line).
 
 <Callout variant="warn" title="No icon in the menu bar?">
 macOS can hide a new app's menu bar icon. The app says so when it notices. In System Settings, open Menu Bar and turn on AXe under Allow in the Menu Bar.

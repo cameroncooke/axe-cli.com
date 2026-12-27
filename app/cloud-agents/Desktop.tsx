@@ -69,31 +69,74 @@ function MacBook() {
   )
 }
 
+// Coordinates share the scene’s desktop and portrait aspect ratios. The paths
+// extend behind both illustrations, including the MacBook as its lid opens.
+function Signal({ path }: { path: string }) {
+  return (
+    <g className={s.signal}>
+      <path d={path} stroke="#378bff" strokeWidth="8" opacity=".14" />
+      <path d={path} stroke="#60cdff" strokeWidth="2" opacity=".75" />
+      <path d={path} stroke="#bcfaff" strokeWidth="3.5" pathLength="1" className={s.stream} />
+      <path d={path} stroke="#ac9dff" strokeWidth="3.5" pathLength="1" className={s.input} />
+    </g>
+  )
+}
+
 function Connection() {
   return (
-    <svg viewBox="0 0 200 100" className={s.signal} aria-hidden="true" fill="none">
+    <>
+      <svg viewBox="0 0 1000 350" aria-hidden="true" className={s.landscape}>
+        <Signal path="M155 45 C255 45 197 155 300 155" />
+        <Signal path="M145 197 C217 197 220 155 300 155" />
+      </svg>
+      <svg viewBox="0 0 1000 950" aria-hidden="true" className={s.portrait}>
+        <Signal path="M378 148 C620 240 355 320 355 645" />
+        <Signal path="M620 148 C450 240 355 320 355 645" />
+      </svg>
+    </>
+  )
+}
+
+function CloudAgent() {
+  return (
+    <svg className={s.cloud} viewBox="0 0 160 106" aria-hidden="true" fill="none">
       <defs>
-        <linearGradient id="home-light">
-          <stop stopColor="#2289fa" stopOpacity="0" />
-          <stop offset=".4" stopColor="#25e9ff" />
-          <stop offset=".68" stopColor="#7295ff" />
-          <stop offset="1" stopColor="#176fff" stopOpacity="0" />
+        <linearGradient id="cloud-edge" x1=".5" y1="0" x2=".5" y2="1">
+          <stop stopColor="#edfeff" />
+          <stop offset=".55" stopColor="#76ddff" />
+          <stop offset="1" stopColor="#436cf6" />
         </linearGradient>
+        <radialGradient id="cloud-volume" cx=".4" cy=".05" r=".95">
+          <stop stopColor="#7befff" />
+          <stop offset=".4" stopColor="#279ef6" />
+          <stop offset=".85" stopColor="#2854d1" />
+          <stop offset="1" stopColor="#122874" />
+        </radialGradient>
       </defs>
-      {Array.from({ length: 17 }, (_, i) => (
-        <path key={i} stroke="url(#home-light)" pathLength="1" opacity={i === 8 ? 1 : .28}
-          strokeWidth={i === 8 ? 2 : .8} d={`M0 50 C55 ${-4 + 5*i} 95 ${114 - 6*i} 145 ${34+i} S185 40 200 50`} />
-      ))}
+      <path d="M35 98a31 31 0 0 1-2-62 46 46 0 0 1 88 7 28 28 0 1 1 6 55Z"
+        stroke="url(#cloud-edge)" strokeWidth="2" fill="url(#cloud-volume)" />
+      <path d="M37 40a41 41 0 0 1 79 4M16 52q10-14 27-10M112 53q17-12 30 2"
+        stroke="#daf8ff" strokeOpacity=".46" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M61 45l14 13-14 13m22 0h17" stroke="white" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }
 
-function AgentMac() {
+function Hosts() {
+  const [cloud, setCloud] = useState(false)
   return (
-    <div className={s.host}>
-      <div className={s.mini} aria-hidden="true"><i /><i /><i /><i /></div>
-      <strong>Mac mini at home</strong>
-      <span>Agent running</span>
+    <div className={s.hosts} role="group" aria-label="Choose a simulator host for the demo" data-cloud={cloud}>
+      <Connection />
+      <button className={s.host} aria-pressed={!cloud} onClick={() => setCloud(false)}>
+        <span className={s.art} aria-hidden="true">
+          <span className={s.mini}><i /><i /><i /><i /></span>
+        </span>
+        <strong>Mac mini at home</strong>
+      </button>
+      <button className={s.host} aria-pressed={cloud} onClick={() => setCloud(true)}>
+        <span className={s.art}><CloudAgent /></span>
+        <strong>Cloud agent</strong>
+      </button>
     </div>
   )
 }
@@ -150,11 +193,10 @@ export default function Desktop() {
   }, [manual])
 
   return (
-    <div className={s.scene} ref={stage}>
+    <div className={s.scene} ref={stage} data-playing={playing}>
       <video ref={video} hidden muted loop playsInline preload="metadata" src="/cloud-agents/story/simulator.mp4"
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-      <Connection />
-      <AgentMac />
+      <Hosts />
       <MacBook />
       <div className={s.tablet}>
         <div className={s.picture}>

@@ -52,7 +52,7 @@ AXe maps points for rotated screens, letterboxed landscape-only apps, iPads and 
 |-------|------|--------------|
 | Plain | none | Sends input by point or selector. On the iPhone Duo and simulators with the DTUHID touch service, AXe measures the active screen and reuses one input connection. |
 | Selected | `--input-mode selected` | Binds one screen and one app before input. With `--screen-id` and `--screen-uuid` it refuses unless that screen is active; with `--expected-pid` it refuses if another app is frontmost. Simulators only. See [iPhone Duo](/docs/iphone-duo#screen-selected-input). |
-| Agent | `--agent` | Acts on a ref from a snapshot, checks the control is unchanged, sends the input and returns the settled screen. Simulators only. See [Agent Mode](/docs/agent-mode). |
+| Agent | `--agent` | Acts on a ref from a snapshot, checks the control is unchanged, sends the input and returns the settled screen. Works on simulators and paired devices. See [Agent Mode](/docs/agent-mode). |
 
 Plain input confirms the events were sent, not that the app handled them. Read the screen afterwards, or use agent mode, which returns the new screen with every action.
 

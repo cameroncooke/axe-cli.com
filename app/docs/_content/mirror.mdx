@@ -1,22 +1,22 @@
 <PageHeader
   breadcrumbs={["Docs", "Remote", "AXe Mirror"]}
   title="AXe Mirror"
-  lede="Use your Mac's iOS Simulators from an iPhone or iPad, and install your own builds on it. The axe remote command is the Mac's side, and the free AXe Mirror app is the other."
-  meta={["Apple silicon, macOS 14.5 or later", "iOS or iPadOS 17.5 or later", "Simulators only"]}
+  lede="AXe Mirror is the free iPhone and iPad client. Use it to control a simulator on a Mac, install a signed build or connect your device to remote Xcode."
+  meta={["iOS or iPadOS 17.5 or later", "Free and open source"]}
 />
 
 ## Overview
 
-`axe remote` runs a host on your Mac for the devices you have paired with it. The other side is AXe Mirror, a free and open-source companion app for iPhone and iPad. Get it [on the App Store](https://apps.apple.com/app/id6836545597), or [build it yourself](#get-the-app).
+Your Mac runs AXe Server and the simulator. Use [AXe for Mac](/docs/axe-for-mac) on a desktop Mac or the [CLI](/docs/remote-services) on a headless Mac. [Get AXe Mirror](#get-the-app) on the iPhone or iPad you want to use as the viewer.
 
 - **Simulators.** Choose any of the Mac's iPhone and iPad simulators in the app, boot one that is shut down, or create a new one. You see its screen live and your touches go back to it.
-- **Builds.** `axe remote build` puts a build of your app on the device in your hand, over the pairing alone: no TestFlight, cable, VPN or server.
+- **Builds.** Run `axe remote build` on the Mac. In AXe Mirror, tap **Install** to try the signed app on a registered device.
 - **iPhone Duo.** A Duo simulator is shown on whichever screen is lit, and you fold it with your fingers.
 - Video is HEVC at up to 60 frames a second, with a bitrate that adapts to the link. Touches, including multi-touch, and the Home, app switcher and Lock buttons are sent back.
 - Only devices you have paired with the Mac can connect, and every paired device can be connected at once.
 - The connection is end-to-end encrypted, and direct between the two devices when they can reach each other.
 
-The Mac's side has two forms, and they are the same thing underneath: the `axe remote` commands on this page, and [AXe for Mac](/docs/axe-for-mac), a menu bar app that runs them for you. The app also has [Developer VPN](/docs/developer-vpn), in beta, which keeps Xcode connected to your iPhone when it has left your network. It is separate from mirroring, and off until you turn it on.
+[Developer VPN](/docs/developer-vpn) is an optional beta feature in AXe Mirror. It lets Xcode on the paired Mac run and debug your app on the iPhone or iPad across networks. You can stream simulators and install builds with the VPN off.
 
 <Callout variant="info" title="Try it without a Mac">
 The app has a "Try the demo" button. It connects to a demo simulator run by the AXe project.
@@ -28,9 +28,10 @@ Choosing simulators, installing builds and folding a Duo need version 1.2 of the
 
 ## Get the app
 
-There are two ways to get AXe Mirror. Both give you the same app.
+Download the free app from the App Store or build it from source.
 
-- **App Store.** [AXe Mirror on the App Store](https://apps.apple.com/app/id6836545597). It is free.
+<a href="https://apps.apple.com/app/id6836545597" style={{display: "inline-block"}}><img src="/mirror/app-store-badge.svg" width="144" height="48" alt="Download AXe Mirror on the App Store" style={{border: 0, borderRadius: 0, margin: 0}} /></a>
+
 - **Build it yourself.** The app's source is in the [`AXeMirror` folder](https://github.com/cameroncooke/AXe/tree/main/AXeMirror) of the AXe repository, under the GPL version 3, the same licence as AXe. You need a Mac with Xcode and an Apple ID.
 
 ```shell
@@ -54,19 +55,11 @@ Apple lets only a paid developer account sign a VPN, so with a free Apple ID bui
 
 ## Quick start
 
-```shell
-axe remote pair     # once: shows a one-time code and a QR code
-axe remote          # starts the host
-```
+1. Start AXe Server on the Mac. In AXe for Mac, turn on **AXe Server** and choose **Pair a Device**. If you use the CLI, run `axe remote service start server` and then `axe remote pair`.
+2. On your iPhone or iPad, open AXe Mirror and scan the QR code or enter the code.
+3. Tap **Connect** on the paired Mac, then **Simulators**, and choose one.
 
-1. On the Mac, run `axe remote pair`.
-2. In AXe Mirror, scan the QR code or type the code.
-3. On the Mac, run `axe remote`.
-4. In the app, tap the Mac, then Simulators, and choose one.
-
-You pair a device once. After that, it can connect whenever the host is running.
-
-With [AXe for Mac](/docs/axe-for-mac) there is nothing to type: turn on AXe Server and choose Pair a Device in its menu.
+Pair each device once. After that, it can connect whenever the server is running. To use a second Mac as the viewer, see [AXe for Mac](/docs/axe-for-mac).
 
 ## Pairing
 

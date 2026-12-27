@@ -80,7 +80,7 @@ export const PAGE_META: Record<DocSlug, DocRoute> = {
     title: "Introduction",
     group: "Overview",
     description:
-      "AXe is a single-binary toolbox for building iOS apps with agents: UI automation for simulators, including the dual-screen iPhone Duo simulator, and connected iPhones and iPads, with an agent mode; Mirror for your simulator on your phone; and Builds for your app on it.",
+      "Control iOS simulators and real devices with the AXe CLI for agents, scripts and CI/CD. Run services from AXe for Mac and connect from another Mac or the AXe Mirror client on iPhone or iPad.",
   },
   "whats-new": {
     slug: "whats-new",
@@ -92,13 +92,13 @@ export const PAGE_META: Record<DocSlug, DocRoute> = {
     slug: "installation",
     title: "Installation",
     group: "Getting Started",
-    description: "Install AXe with Homebrew, add the AI skill, and check that a simulator or device is ready.",
+    description: "Install the AXe CLI for automation or AXe for Mac for a menu bar app and viewer. Add AXe Mirror to connect from iPhone or iPad.",
   },
   "quick-start": {
     slug: "quick-start",
     title: "Quick Start",
     group: "Getting Started",
-    description: "Find a simulator or device, read the UI, tap, type and capture the result.",
+    description: "Automate a simulator or device with the AXe CLI, or pair a Mac, iPhone or iPad to control a remote simulator.",
   },
   cli: {
     slug: "cli",
@@ -158,25 +158,25 @@ export const PAGE_META: Record<DocSlug, DocRoute> = {
     slug: "mirror",
     title: "AXe Mirror",
     group: "Remote",
-    description: "See and touch a simulator from an iPhone or iPad, and install your builds on it: pairing, the remote commands, events, relays and security.",
+    description: "Connect from iPhone or iPad with AXe Mirror. Control a Mac’s simulator, install signed builds or use Developer VPN with remote Xcode.",
   },
   "axe-for-mac": {
     slug: "axe-for-mac",
     title: "AXe for Mac",
     group: "Remote",
-    description: "The menu bar app for AXe's remote services: install it, pair devices, read the menu, use another Mac's simulators and builds in a window, and its settings.",
+    description: "Run AXe Server and Wireless Bridge from the menu bar, or control a remote simulator with the built-in Mac viewer. AXe for Mac includes the CLI.",
   },
   "remote-services": {
     slug: "remote-services",
     title: "Background Services",
     group: "Remote",
-    description: "Run the AXe Mirror host in the background with axe remote service, read axe remote status, and let devices nearby find this Mac to pair with.",
+    description: "Start, stop and monitor AXe Server and Wireless Bridge with the CLI on a headless Mac or from the AXe for Mac menu bar.",
   },
   "developer-vpn": {
     slug: "developer-vpn",
     title: "Developer VPN",
     group: "Remote",
-    description: "Keep Xcode connected to an iPhone that has left your network: the Developer VPN in AXe Mirror and the Wireless Bridge on the Mac, how they work, what they can reach and how to turn them off.",
+    description: "Connect Xcode to your iPhone or iPad over the internet. Build on the Mac, then install, run and debug your app on the device.",
   },
   "physical-devices": {
     slug: "physical-devices",

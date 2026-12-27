@@ -1,20 +1,17 @@
-import type { Metadata } from "next"
+import { siteMetadata } from "../_components/site-metadata"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowDown, ArrowUpRight, ChevronRight, CircleCheck, Cloud, LockKeyhole, Plus } from "lucide-react"
-import { APP_STORE_URL, ToolShell } from "../_components/tool-page"
-import { Journey, MirrorDemo, Scan } from "./story"
+import { ArrowDown, ChevronRight, CircleCheck, Cloud, LockKeyhole, Plus } from "lucide-react"
+import { AppStoreBadge, ToolShell } from "../_components/tool-page"
+import { Journey, MirrorDemo } from "./story"
+import RemoteInstall from "../_components/remote-install"
 import Desktop from "./Desktop"
 import Orbit from "./Orbit"
 import s from "./cloud.module.css"
 
 const title = "AXe for cloud agents | From the cloud to your iPhone"
 const description = "Take control of a cloud agent’s iOS simulator with AXe Mirror. Then use Developer VPN to let Xcode on that Mac run and debug the app on your iPhone."
-export const metadata: Metadata = {
-  title, description,
-  alternates: { canonical: "https://www.axe-cli.com/cloud-agents" },
-  openGraph: { title, description, url: "https://www.axe-cli.com/cloud-agents" },
-}
+export const metadata = siteMetadata("/cloud-agents", title, description)
 
 const questions = [
   ["Which agents can use AXe?", "Any agent that can run shell commands on an Apple silicon Mac with Xcode. We used Grok Build. The cloud Mac runs AXe from the command line and needs to stay awake during the session."],
@@ -41,16 +38,12 @@ function LightTrails() {
           {Array.from({ length: 40 }, (_, i) => {
             const y = i * 5 + layer * 108
             const d = `M -100 ${640+y} C 430 ${1110-y}, 750 ${490+y*.8}, 1070 ${502+y*.18} S 1420 ${310+y}, 1730 ${-210+y*1.27}`
-            return <path key={i} d={d} opacity={i === 0 ? .86 : .08 + (i % 5) * .044} strokeWidth={i % 9 === 0 ? 1.8 : .72} />
+            return <path key={i} d={d} pathLength={i === 0 ? 1 : undefined} opacity={i === 0 ? 1 : .08 + (i % 5) * .044} strokeWidth={i % 9 === 0 ? 1.8 : .72} />
           })}
         </g>
       ))}
     </svg>
   )
-}
-
-function Download() {
-  return <a className={s.primary} href={APP_STORE_URL}>Get AXe Mirror <ArrowUpRight size={17} /></a>
 }
 
 function Opening() {
@@ -63,12 +56,12 @@ function Opening() {
             <p className={s.label}><Cloud size={21} /> AXe for cloud agents</p>
             <h1>From the cloud<br /><span>to your iPhone.</span></h1>
             <p className={s.body}>Use AXe Mirror to control your agent’s iOS simulator. Then let the agent run and debug the app on your iPhone.</p>
-            <div className={s.links}><Download /><a href="#simulator">See how it works <ArrowDown size={17} /></a></div>
+            <div className={s.links}><AppStoreBadge height={48} /><Link href="#simulator">See how it works <ArrowDown size={17} /></Link></div>
           </div>
           <div className={s.product}>
             <div className={s.model}>
               <Image src="/cloud-agents/story/duo/closed.webp" alt="AXe Mirror on the cover of an iPhone Duo" priority width={1656} height={1512} />
-              <div className={s.frames} />
+              <canvas hidden aria-hidden="true" className={s.frames} />
             </div>
             <div className={s.connected}>
               <div><Cloud strokeWidth={2.4} /></div>
@@ -87,8 +80,9 @@ function Setup() {
   return (
     <section className={s.setup} id="set-up">
       <h2>Try it with your agent.</h2>
+      <p className={s.body}>Ask your agent to install the AXe CLI on the cloud Mac. Install AXe Mirror on your iPhone or iPad to pair with that Mac.</p>
       <div className={s.links}>
-        <Download />
+        <AppStoreBadge height={48} />
         <Link href="/docs/developer-vpn#a-cloud-mac">Setup guide <ChevronRight size={17} /></Link>
       </div>
       <div className={s.faq} id="faq">
@@ -131,7 +125,7 @@ export default function CloudAgentsPage() {
           <div className={s.words}>
             <p className={s.label}>Developer VPN</p>
             <h2>Miles apart. <br /><span>Local to Xcode.</span></h2>
-            <p className={s.body}>The scanner needs a real camera. Turn on Developer VPN in AXe Mirror and enter its six-digit code in Settings. Xcode on the cloud Mac can now use your iPhone as if it were on the same Wi-Fi.</p>
+            <p className={s.body}>The scanner needs a real camera. Developer VPN connects Xcode on the cloud Mac to your iPhone over the internet. Once you approve pairing, your iPhone appears in Xcode as a run destination.</p>
           </div>
           <div className={s.route} data-scene="">
             <Orbit />
@@ -141,14 +135,21 @@ export default function CloudAgentsPage() {
             </div>
           </div>
         </section>
-        <Scan />
+        <section className={s.device} data-scene="" id="iphone">
+          <RemoteInstall caseStudy>
+            <div className={s.words}>
+              <p className={s.label}><Cloud size={20} /> Grok Build on the cloud Mac</p>
+              <h2>Installed by Xcode.<br /> <span>Tested by you.</span></h2>
+              <p className={s.body}>The agent selects your iPhone in Xcode. Xcode installs and runs Trips directly on your iPhone. The agent taps Scan ticket through AXe. You point the camera.</p>
+            </div>
+          </RemoteInstall>
+        </section>
         <section className={s.home} data-scene="">
           <div className={s.words}>
-            <h2>One simulator. <span>Three screens.</span></h2>
-            <p className={s.body}>Your agent runs on the Mac mini at home. Watch it work or take control of the same simulator from another Mac, your iPad or your iPhone.</p>
+            <h2>Keep working <span>on another device.</span></h2>
+            <p className={s.body}>Leave Trips running on the cloud Mac or your Mac mini at home. Open the simulator viewer in AXe for Mac on your laptop, or use AXe Mirror on your iPad.</p>
             <div className={s.links}>
-              <Link href="/mac">AXe for Mac <ChevronRight size={17} /></Link>
-              <Link href="/mirror">AXe Mirror <ChevronRight size={17} /></Link>
+              <Link href="/streaming">Explore simulator streaming <ChevronRight size={17} /></Link>
             </div>
           </div>
           <Desktop />

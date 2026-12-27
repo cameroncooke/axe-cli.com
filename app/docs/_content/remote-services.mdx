@@ -1,7 +1,7 @@
 <PageHeader
   breadcrumbs={["Docs", "Remote", "Background Services"]}
   title="Background Services"
-  lede="Run the AXe Mirror host in the background, see what it is doing, and let devices on your network find this Mac to pair with. These are the commands AXe for Mac uses, and a script or an agent can use them too."
+  lede="Use the AXe CLI to run AXe Server and Wireless Bridge on a headless Mac or a cloud runner. On a desktop Mac, AXe for Mac controls the same services from the menu bar."
   meta={["Apple silicon, macOS 14.5 or later", "No terminal left open", "JSON for scripts"]}
 />
 
@@ -19,10 +19,10 @@ There are two services:
 
 | Service | What it does |
 |---------|--------------|
-| `server` | The AXe Mirror host: this Mac's simulators and builds, for the devices you have paired. It is what `axe remote` starts. |
+| `server` | AXe Server shares this Mac’s simulators and builds with paired viewers on other Macs, iPhones and iPads. |
 | `bridge` | The Wireless Bridge: lets Xcode on this Mac build, run and debug on a paired iPhone or iPad on another network. Beta. See [Developer VPN](/docs/developer-vpn). |
 
-[AXe for Mac](/docs/axe-for-mac) is these commands with switches. A service started here shows in the app, and one started in the app shows here.
+Start each service from the CLI or [AXe for Mac](/docs/axe-for-mac). Both show the same status. For an iPhone or iPad viewer, [install AXe Mirror](/docs/mirror#get-the-app).
 
 ## Start and stop
 

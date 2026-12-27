@@ -1,24 +1,14 @@
-import type { Metadata } from "next"
+import { siteMetadata } from "../_components/site-metadata"
 import Link from "next/link"
-import { Braces, Camera, Keyboard, Layers, MousePointerClick, RotateCw, ScanEye, SlidersHorizontal } from "lucide-react"
-import { MediaCard, ToolFilm } from "../_components/media"
-import { Card, Code, Command, OtherTools, Section, ToolHero, ToolShell } from "../_components/tool-page"
+import { Camera, ChevronRight, Keyboard, MousePointerClick, PanelsLeftRight, ScanEye, Smartphone, SquareTerminal, TabletSmartphone } from "lucide-react"
+import { Card, Code, Command, OtherTools, Section, ToolShell } from "../_components/tool-page"
+import { Workflow } from "../_components/workflow"
+import s from "../_components/workflow.module.css"
 
-const TITLE = "AXe UI automation - your agent tests its own work"
-const DESCRIPTION =
-  "AXe reads an iOS app's screen and drives it: taps, typing, swipes, screenshots and video, on simulators, the iPhone Duo simulator and connected iPhones and iPads. Give it to any coding agent so it can test what it builds, or call it from scripts and CI."
+const TITLE = "Device control | AXe CLI"
+const DESCRIPTION = "Give coding agents, scripts and CI/CD jobs control of iOS simulators, iPhones and iPads. Read the screen, send input and check what changed."
 
-export const metadata: Metadata = {
-  title: TITLE,
-  description: DESCRIPTION,
-  openGraph: {
-    title: TITLE,
-    description: DESCRIPTION,
-    type: "website",
-    url: "https://axe-cli.com/automation",
-    images: [{ url: "https://axe-cli.com/home/axe-tour-poster.jpg", width: 1920, height: 1080 }],
-  },
-}
+export const metadata = siteMetadata("/automation", TITLE, DESCRIPTION)
 
 function Terminal({ title, children }: { title: string; children: string }) {
   return (
@@ -34,284 +24,138 @@ function Terminal({ title, children }: { title: string; children: string }) {
   )
 }
 
-const CAPABILITIES = [
-  { icon: ScanEye, title: "Accessibility reads", desc: "The full accessibility tree as JSON, or the element at one point. Tap by ID, label or value, and wait for elements to appear." },
-  { icon: MousePointerClick, title: "Touch and gestures", desc: "Taps, long presses, double and two-finger taps, swipes, scroll-until-visible, pinch, rotate, drag to reorder and drawing." },
-  { icon: Keyboard, title: "Text and keyboard", desc: "Type text from an argument, stdin or a file. Single keys, key sequences and shortcuts such as Cmd+A." },
-  { icon: Camera, title: "Screenshots and video", desc: "PNG screenshots, H.264 MP4 recording, frame streams, and native H.264 from a physical device." },
-  { icon: SlidersHorizontal, title: "Device settings", desc: "Dark mode, text size, contrast, reduce motion, colour filters, VoiceOver, a simulated location and a clean status bar." },
-  { icon: Braces, title: "Structured output", desc: "Put --output json before any command for one typed result. JSON Schemas describe every result." },
-  { icon: RotateCw, title: "Buttons and rotation", desc: "Home, lock, side button, Siri and Apple Pay. Rotate the iPhone Duo simulator or a physical device." },
-  { icon: Layers, title: "Batch automation", desc: "Run many input steps in one command and one input session, or keep one process open with axe serve." },
+const targets = [
+  {
+    id: "simulators", icon: TabletSmartphone, title: "iOS simulators", command: "axe list-simulators",
+    body: "Run your app on different iPhone and iPad models. Change the text size, switch to dark mode or simulate a location.",
+    href: "/docs/quick-start", link: "Simulator quick start",
+  },
+  {
+    id: "duo", icon: PanelsLeftRight, title: "iPhone Duo simulator", command: 'axe hinge set tabletop --udid "$UDID"',
+    body: "Set the hinge angle and check how your layout adapts. Read both screens and send input to the active one.",
+    href: "/docs/iphone-duo", link: "iPhone Duo guide",
+  },
+  {
+    id: "physical-devices", icon: Smartphone, title: "Real iPhones and iPads", command: "axe list-devices",
+    body: "Pair your device in Xcode, enable Developer Mode and unlock it. Use its hardware UDID to control the app and record the screen.",
+    href: "/docs/physical-devices", link: "Physical devices guide",
+  },
 ]
 
-const AGENT_SESSION = `# Capture the screen as rows with refs
-$ axe describe-ui --agent --view navigation --udid $UDID
-snapshotID 3FF70D78-…
-e7|tap|text-field|First name|
-e9|tap|text-field|Last name|
-e12|tap|button|Save|
+const capabilities = [
+  { icon: ScanEye, title: "Read the screen", desc: "Inspect the accessibility tree as JSON or look up the control at a point. In simulator web views, use --web with agent mode to find links, buttons and fields." },
+  { icon: MousePointerClick, title: "Send gestures", desc: "Tap by ID, label, value or coordinates. Hold, swipe, pinch, drag, draw or scroll until a control appears." },
+  { icon: Keyboard, title: "Enter text", desc: "Type text from a command, file or standard input. Send individual keys and keyboard shortcuts." },
+  { icon: Camera, title: "Capture the result", desc: "Save PNG screenshots, record MP4 video or stream frames from a running app." },
+]
 
-# Fill the form in one checked call
-$ axe batch --agent --udid $UDID --steps-json '{…}'
-completedSteps 3 · input checked before every step
-returns the settled screen with a new snapshot`
+const AGENT_SESSION = `# Read the controls in the running app
+axe describe-ui --agent --view navigation --udid "$UDID"
 
-const SCRIPT = `# Tap by accessibility label, waiting for it to appear
-$ axe tap --label "Sign In" --wait-timeout 5 --udid $UDID
+# Use the snapshot ID and field reference from that reply
+axe type 'Japan' --agent --focus --view navigation \\
+  --snapshot-id "$SNAPSHOT_ID" --ref "$FIELD_REF" \\
+  --udid "$UDID"`
 
-# Scroll until an element is on screen
-$ axe gesture scroll-up --until-label "Privacy" --udid $UDID
+const SCRIPT = `# Wait for a control and tap it
+axe tap --label "Sign In" --wait-timeout 5 --udid "$UDID"
 
-# One typed JSON result, or a typed error code to branch on
-$ axe --output json screenshot --output screen.png --udid $UDID`
+# Scroll to a section
+axe gesture scroll-up --until-label "Privacy" --udid "$UDID"
+
+# Save an image and return JSON to the runner
+axe --output json screenshot --output screen.png --udid "$UDID"`
 
 export default function AutomationPage() {
   return (
     <ToolShell current="automation">
-      <ToolHero
-        eyebrow="UI automation"
-        title={
-          <>
-            Your agent tests
-            <br className="hidden sm:block" /> its own work.
-          </>
-        }
-      >
-        <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-axe-text-secondary">
-          AXe reads an iOS app&apos;s screen and uses it: taps, typing, swipes, screenshots and video, on simulators and on
-          connected iPhones and iPads. Give it to your coding agent and it can check what it has just built. Call it from a
-          script or a CI job and it is the same plain command.
-        </p>
-        <div className="mx-auto mt-8 max-w-xl">
-          <Command>brew install cameroncooke/axe/axe</Command>
-        </div>
-        <div className="mt-6 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-8">
-          <Link href="/docs/quick-start" className="text-sm font-medium text-axe-cyan transition-colors hover:text-axe-cyan-light">
-            Quick start →
-          </Link>
-          <Link href="/docs/agent-mode" className="text-sm font-medium text-axe-cyan transition-colors hover:text-axe-cyan-light">
-            Agent mode guide →
-          </Link>
-        </div>
-        <div className="terminal-glow mx-auto mt-12 max-w-4xl overflow-hidden rounded-2xl border border-axe-dark-600/50 bg-black">
-          <ToolFilm
-            name="automation"
-            label="A twenty-second film. At a desk, someone asks a coding agent for a search field. The agent writes the code, rebuilds the app, types Japan into the new field in the simulator, and the list narrows to Kyoto."
-          />
-        </div>
-        <p className="mt-3 text-sm text-axe-text-muted">
-          A real session, shown faster than real time: the agent adds a search field, then tries it.
-        </p>
-      </ToolHero>
-
-      <Section
-        id="what-it-is-for"
-        eyebrow="What it is for"
-        title="An agent can write the code. It cannot see the app."
-        intro="Until it can look at the screen and use it, your agent is guessing whether its change worked. AXe is its eyes and hands."
-      >
-        <div className="grid gap-5 md:grid-cols-3">
-          <Card title="It reads the screen">
-            <Code>describe-ui</Code> returns every control on screen: a compact row with a ref for each in agent mode, or
-            the full accessibility tree as JSON.
-          </Card>
-          <Card title="It uses the app">
-            Taps, long presses, typing, swipes, scrolling until something is on screen, pinch, rotate, drag, drawing and
-            the hardware buttons.
-          </Card>
-          <Card title="It sees what happened">
-            Every agent-mode reply carries the screen as it settled, so the next step starts from what is really there.
-            Screenshots and video are a command away when a picture is needed.
-          </Card>
-        </div>
-      </Section>
-
-      <Section
-        id="capabilities"
-        eyebrow="What it can do"
-        title="Read the screen, drive any input, capture the result"
-        intro="All of it from your terminal, on a simulator or a connected device."
-      >
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {CAPABILITIES.map((item) => (
-            <div key={item.title} className="card-glow rounded-xl border border-axe-dark-600/50 bg-axe-dark-200/50 p-5">
-              <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-axe-cyan/10">
-                <item.icon className="h-5 w-5 text-axe-cyan" />
-              </div>
-              <h3 className="font-semibold text-white">{item.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-axe-text-secondary">{item.desc}</p>
+      <div className={s.page}>
+        <section className={s.hero} id="what-it-is-for">
+          <div>
+            <p className={s.label}><SquareTerminal size={20} /> Device control</p>
+            <h1>Control iOS apps<br /><span>from the CLI.</span></h1>
+            <p>Give your coding agent control of a simulator or a real device. As it builds your app, it can try a change, see the result and fix what went wrong.</p>
+            <div className={s.links}>
+              <Link href="/docs/quick-start">CLI quick start <ChevronRight size={18} /></Link>
+              <Link href="#scripts-and-ci">Scripts and CI/CD <ChevronRight size={18} /></Link>
             </div>
-          ))}
-        </div>
-        <p className="mt-8 text-sm text-axe-text-muted">
-          The{" "}
-          <Link href="/docs/command-reference" className="text-axe-cyan hover:text-axe-cyan-light">
-            command reference
-          </Link>{" "}
-          has every command and option.
-        </p>
-      </Section>
-
-      <Section
-        id="agent-mode"
-        eyebrow="Agent mode"
-        title="Checked at every step"
-        intro={
-          <>
-            Add <Code>--agent</Code> and AXe confirms that a control is still the one your agent saw before it sends any
-            input. If the screen has changed, nothing is sent and the reply says why.
-          </>
-        }
-      >
-        <div className="grid items-start gap-8 lg:grid-cols-2">
-          <Terminal title="agent session">{AGENT_SESSION}</Terminal>
-          <div className="grid gap-5">
-            <Card title="Refs, not coordinates">
-              The agent acts on a ref from the screen it captured, in navigation, reading or full views.
-            </Card>
-            <Card title="Web pages too">
-              <Code>--web</Code> lists a page&apos;s links, buttons and fields as refs, in web views, in Safari and in sign-in
-              sheets.
-            </Card>
-            <Card title="No model, no API key">
-              AXe is the hands. The thinking stays with whichever agent you use.
-            </Card>
+            <Command>brew install cameroncooke/axe/axe</Command>
           </div>
-        </div>
-      </Section>
+          <Workflow kind="automation" />
+        </section>
 
-      <Section
-        id="any-agent"
-        eyebrow="Any agent"
-        title="Works with the agent you already use"
-        intro="AXe is a command, so any agent that can run one can use it. A bundled skill teaches yours how."
-      >
-        <div className="mx-auto max-w-2xl">
-          <Command>axe init</Command>
-        </div>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          {["Claude Code", "Codex", "Cursor", "VS Code", "Shell scripts", "CI"].map((name) => (
-            <span key={name} className="rounded-full border border-axe-dark-600/60 bg-axe-dark-200/60 px-4 py-1.5 text-sm text-axe-text-secondary">
-              {name}
-            </span>
-          ))}
-        </div>
-        <p className="mt-6 text-center text-sm text-axe-text-muted">
-          Claude Code and Codex can also install the skill from the AXe plugin marketplace. See the{" "}
-          <Link href="/docs/agent-skills" className="text-axe-cyan hover:text-axe-cyan-light">
-            AI skill guide
-          </Link>
-          .
-        </p>
-      </Section>
-
-      <Section
-        id="scripts-and-ci"
-        eyebrow="Scripts and CI"
-        title="The same commands, with no agent at all"
-        intro="Every interaction is one command with an explicit target. That makes AXe as useful in a shell script or a CI job as it is in an agent's hands."
-      >
-        <div className="grid items-start gap-8 lg:grid-cols-2">
-          <Terminal title="Terminal">{SCRIPT}</Terminal>
-          <div className="grid gap-5">
-            <Card title="Selectors that wait">
-              Tap by accessibility ID, label or value, and wait for the element to appear instead of sleeping.
-            </Card>
-            <Card title="Typed results and errors">
-              <Code>--output json</Code> gives one typed result per command, or an error code to branch on. Simulators and
-              devices share one set of codes.
-            </Card>
-            <Card title="Many steps, one process">
-              <Code>axe batch</Code> runs a list of steps in one input session, and <Code>axe serve</Code> keeps one process
-              open for a test harness that sends hundreds of commands.
-            </Card>
+        <Section
+          id="targets"
+          eyebrow="Simulators and physical devices"
+          title="Choose where your app runs."
+          intro="Give AXe the UDID of the simulator or device you want to control. Use the same commands to read the screen, tap and type."
+        >
+          <div className={s.targets}>
+            {targets.map(({ id, icon: Icon, title, command, body, href, link }) => (
+              <article key={title} id={id}>
+                <Icon strokeWidth={1.4} />
+                <h3>{title}</h3>
+                <p>{body}</p>
+                <code>{command}</code>
+                <Link href={href}>{link} <ChevronRight size={17} /></Link>
+              </article>
+            ))}
           </div>
-        </div>
-      </Section>
+        </Section>
 
-      <Section
-        id="targets"
-        eyebrow="Where it runs"
-        title="Simulators, the iPhone Duo simulator and real devices"
-        intro="One set of commands and one set of error codes, whatever the target."
-      >
-        <div className="grid gap-6 md:grid-cols-3">
-          <MediaCard
-            clip="speed"
-            label="One axe tap played back in real time: it takes 0.08 seconds. A drag takes 0.9 seconds and reading the screen 0.3 seconds."
-            eyebrow="iOS Simulator"
-            title="A tap in 80 milliseconds"
-          >
-            <p>iPhone and iPad simulators on Xcode 26 and 27, in every orientation, with input fast enough to feel live.</p>
-          </MediaCard>
-          <MediaCard
-            clip="duo"
-            label="The iPhone Duo simulator opening, folding to a tabletop posture and closing as AXe moves its hinge."
-            eyebrow="iPhone Duo Simulator"
-            title="Two screens, every fold"
-            href="/docs/iphone-duo"
-            cta="iPhone Duo guide"
-          >
-            <p>Read both screens, move the hinge, rotate, and drive whichever display is active.</p>
-          </MediaCard>
-          <MediaCard
-            clip="device"
-            label="A real iPhone painting a picture of a red car, one stroke at a time, driven by AXe."
-            eyebrow="iPhone and iPad"
-            title="Real devices, precise enough to paint"
-            href="/docs/physical-devices"
-            cta="Physical devices guide"
-          >
-            <p>Connected devices take the same commands. Pass the hardware UDID.</p>
-          </MediaCard>
-        </div>
-      </Section>
-
-      <Section
-        id="performance"
-        eyebrow="Performance"
-        title="Simulator input in milliseconds"
-        intro="Single commands, measured on an iPhone 18 Pro simulator. A warm input connection is reused across commands."
-      >
-        <div className="grid gap-5 sm:grid-cols-3">
-          {[
-            { label: "Tap", now: "0.08 s", what: "for one tap" },
-            { label: "Drag", now: "0.9 s", what: "for a drag" },
-            { label: "describe-ui", now: "0.3 s", what: "to read the whole screen" },
-          ].map((stat) => (
-            <div key={stat.label} className="card-glow rounded-xl border border-axe-dark-600/50 bg-axe-dark-200/50 p-6 text-center">
-              <div className="font-mono text-sm text-axe-text-muted">{stat.label}</div>
-              <div className="mt-2 text-4xl font-bold text-axe-cyan">{stat.now}</div>
-              <div className="mt-2 text-sm text-axe-text-secondary">{stat.what}</div>
+        <Section
+          id="agent-mode"
+          eyebrow="Agent mode"
+          title="Let your agent try the change."
+          intro="Suppose your agent just added search. It can find the field, enter a country and check which results remain."
+        >
+          <div className="grid items-start gap-8 lg:grid-cols-2">
+            <Terminal title="Search example">{AGENT_SESSION}</Terminal>
+            <div className={s.explainer}>
+              <p>With <Code>--agent</Code>, AXe gives each control a short reference. Before sending input, AXe checks that the reference still points to the same control.</p>
+              <p>If the screen has changed and AXe cannot confirm the target, it stops. After a successful action, your agent gets the updated screen in the same reply.</p>
+              <Link href="/docs/agent-mode">Agent mode guide <ChevronRight size={18} /></Link>
             </div>
-          ))}
-        </div>
-      </Section>
+          </div>
+          <div id="any-agent" className={s.skill}>
+            <div>
+              <h3>Give your agent the AXe skill.</h3>
+              <p>Any agent that can run shell commands can use AXe. Run <Code>axe init</Code> to install the skill for supported agents, including Claude Code and Codex.</p>
+              <Link href="/docs/agent-skills">Skill and plugin setup <ChevronRight size={18} /></Link>
+            </div>
+            <Command>axe init</Command>
+          </div>
+        </Section>
 
-      <Section
-        id="trust"
-        eyebrow="Why it holds up"
-        title="Built to be left alone with your app"
-      >
-        <div className="grid gap-5 md:grid-cols-2">
-          <Card title="Terminal native">
-            Shell commands that fit scripts, CI jobs and agent workflows. No server, no test target and no changes to your
-            app.
-          </Card>
-          <Card title="Safe by design">
-            AXe never picks a device for you, never replays uncertain input, and blocks input if a touch might still be
-            held.
-          </Card>
-          <Card title="Typed errors">
-            Simulators and devices share one error vocabulary. Branch on the error&apos;s code, not on the text of a message.
-          </Card>
-          <Card title="Accessibility first">
-            Built on Apple&apos;s accessibility APIs. Target elements by ID or label, not just by coordinates.
-          </Card>
-        </div>
-      </Section>
+        <Section
+          id="scripts-and-ci"
+          eyebrow="Scripts and CI/CD"
+          title="Run a workflow on every build."
+          intro="Save a sequence of commands as a shell script. Run it on your Mac or a macOS runner and keep the screenshot as a build artifact."
+        >
+          <div className="grid items-start gap-8 lg:grid-cols-2">
+            <Terminal title="Shell script">{SCRIPT}</Terminal>
+            <div className={s.explainer}>
+              <p>Wait for a control by its accessibility ID, label or value. For a custom surface like a drawing canvas, use coordinates.</p>
+              <Command>axe tap -x 200 -y 400 --udid "$UDID"</Command>
+              <p id="performance">Run several actions in one session with <Code>axe batch</Code>. Use <Code>axe serve</Code> to keep the process open between commands.</p>
+              <p id="trust">Use <Code>--output json</Code> to handle results and errors by code. AXe stops if it cannot confirm that a previous touch ended.</p>
+            </div>
+          </div>
+        </Section>
 
+        <Section id="capabilities" eyebrow="AXe CLI" title="What you can control.">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {capabilities.map(({ icon: Icon, title, desc }) => (
+              <Card key={title} title={title}>
+                <Icon size={23} className="mb-3 mt-4 text-axe-cyan" />
+                {desc}
+              </Card>
+            ))}
+          </div>
+          <Link className={s.more} href="/docs/command-reference">Browse all commands <ChevronRight size={18} /></Link>
+        </Section>
+      </div>
       <OtherTools current="automation" />
     </ToolShell>
   )

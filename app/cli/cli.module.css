@@ -1,0 +1,91 @@
+.page { --cyan: var(--ice); }
+
+.example {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+}
+
+.terminal {
+  border: 1px solid #b2d7ff38;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #142338, #090e18 85%);
+  box-shadow: 0 22px 75px #00163780, inset 0 1px #ffffff10;
+  overflow: hidden;
+}
+
+.bar {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #acbeff1c;
+  color: #c8d7eb;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.bar i { width: 11px; height: 11px; border-radius: 50%; background: #fe6762; }
+.bar i:nth-child(2) { background: #fec345; }
+.bar i:nth-child(3) { background: #39cb59; margin-right: 12px; }
+
+.shell {
+  padding: 7cqw 6cqw;
+  font: min(3.65cqw, 19px)/1.8 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: -.025em;
+  color: #98acc7;
+}
+
+.shell code {
+  display: block;
+  width: fit-content;
+  color: #f1f8ff;
+  user-select: all;
+}
+
+.shell code::before { content: "$ "; color: var(--ice); user-select: none; }
+.shell code + div { margin-top: 1.65em; }
+
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 4cqw;
+  padding: 7cqw 6cqw 0;
+  font-size: clamp(13px, 3cqw, 17px);
+  color: #d9ebff;
+}
+
+.connection span { display: grid; justify-items: center; gap: .6em; }
+.connection svg { color: var(--ice); width: 2em; height: 2em; stroke-width: 1.4; }
+
+.connection i {
+  flex: 1;
+  position: relative;
+  height: 2px;
+  margin-bottom: 1.8em;
+  background: linear-gradient(90deg, #1a75a4, var(--ice), #1a75a4);
+  box-shadow: 0 0 14px #228effb3;
+}
+
+.connection i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  box-shadow: 0 0 10px 3px #4bcfff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell code:first-of-type { animation: type 1.25s steps(33) .2s both; }
+  .shell code:last-of-type { animation: type .75s steps(17) 1.7s both; }
+  .connection i { animation: connect .5s ease-out 2.45s both; }
+  .connection i::after { animation: send 1.75s ease-in-out 2.45s 2 alternate both; }
+  @keyframes type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+  @keyframes connect { from { opacity: 0; } }
+  @keyframes send { from { left: 0; } to { left: 100%; } }
+}

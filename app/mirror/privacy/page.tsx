@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { ISSUES_URL, MirrorPage } from "../_components/mirror-page"
 
 const TITLE = "AXe Mirror Privacy Policy"
@@ -54,7 +55,7 @@ export default function MirrorPrivacyPage() {
         </li>
         <li>
           <strong>A certificate for installing builds.</strong> Your Mac makes it and sends it to the app. It is
-          explained under <a href="#builds">Builds you install</a>.
+          explained under <Link href="#builds">Builds you install</Link>.
         </li>
       </ul>
 

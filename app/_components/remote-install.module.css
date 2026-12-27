@@ -1,0 +1,73 @@
+.demo {
+  --tint: #71e7ff;
+  width: min(100%, max(370px, 100svh - 260px));
+  scroll-margin-top: 65px;
+  margin: 0 auto;
+  container-type: inline-size;
+  color: #f3f7ff;
+  text-align: center;
+  letter-spacing: -.014em;
+  isolation: isolate;
+}
+.demo[data-actor="you"] { --tint: #ffc486; }
+.demo video {
+  display: block;
+  width: 108%;
+  max-width: none;
+  margin-inline: -4%;
+  aspect-ratio: 1280/1114;
+  mask-image: linear-gradient(90deg, transparent, black 13%, black 93%, transparent),
+    linear-gradient(transparent, black 6%, black 81%, transparent 100%);
+  mask-composite: intersect;
+}
+.cue {
+  position: relative;
+  margin: -5cqw auto 0;
+  width: 100%;
+  font-size: clamp(16px, 3.45cqw, 21px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.cue::before {
+  content: "";
+  z-index: -1;
+  position: absolute;
+  inset: -65% 0 -30%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--tint) 13%, transparent), transparent 70%);
+}
+.actor, .controls, .demo button, .chapters button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.actor { gap: .55em; font-size: max(14px, .81em); color: var(--tint); font-weight: 600; }
+.actor svg { width: 1.25em; height: 1.25em; }
+.cue strong { display: block; margin-top: .4em; font-weight: 550; }
+.controls { gap: 1em; width: 88%; margin: 1em auto 0; font-size: 14px; }
+.controls input { min-width: 0; flex: 1; height: 36px; accent-color: var(--tint); cursor: pointer; }
+.controls button { gap: .45em; min-height: 44px; color: #c1cfdf; font-weight: 550; }
+.controls button:first-child { width: 44px; border-radius: 50%; color: white; background: #ffffff12; }
+.controls button:hover, .chapters button:hover { color: white; }
+.controls svg { width: 17px; height: 17px; }
+.chapters { margin-top: 1.4em; text-align: left; }
+.chapters button { gap: .75em; color: #96a6bc; min-height: 2.2em; font-size: clamp(15px,1.22vw,19px); }
+.chapters button:not([data-done=true]) svg path { display: none; }
+.chapters button[aria-current] { color: white; }
+.chapters button[aria-current] svg { color: #71e7ff; fill: currentColor; filter: drop-shadow(0 0 6px currentColor); }
+.chapters button[aria-current][data-actor="you"] svg { color: #ffc486; }
+.chapters button[data-done=true] { color: #dce6fd; }
+.chapters button[data-done=true] svg { color: #68efbc; }
+@media (prefers-reduced-motion: no-preference) {
+  .cue { animation: arrive .28s ease-out; }
+  @keyframes arrive { from { opacity: .25; transform: translateY(5px); } }
+}
+@media (max-width: 900px) {
+  .controls { width: 100%; gap: .75em; }
+}
+@media (max-width: 760px), (max-width: 900px) and (orientation: portrait) {
+  .demo { width: min(100%, 530px); }
+  .chapters { display: none; }
+}
+@container (max-width: 475px) {
+  .cue strong { min-height: 2.6em; }
+}

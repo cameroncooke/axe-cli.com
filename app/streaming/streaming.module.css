@@ -1,0 +1,111 @@
+.page {
+  --ice: #66e8ff;
+  color: #fbfcff;
+  background: radial-gradient(ellipse 63% 550px at 54% 550px, #113468a8, transparent), #05080d;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  overflow: clip;
+}
+.page section {
+  width: min(89vw, 1180px);
+  margin-inline: auto;
+  scroll-margin-top: 88px;
+  padding-block: clamp(58px, 7vw, 110px);
+}
+.page :is(h1, h2, h3) {
+  font-weight: 650;
+  line-height: 1.03;
+  letter-spacing: -.05em;
+  text-wrap: balance;
+}
+.page h1 { font-size: clamp(42px, 5.1vw, 78px); }
+.page h2 { font-size: clamp(36px, 4.75vw, 64px); }
+.page h3 { font-size: clamp(24px, 2.2vw, 32px); letter-spacing: -.035em; }
+.page :is(h1, h2) span {
+  background: linear-gradient(110deg, #a0f9ff, #35e0fa 42%, #479aff 93%);
+  background-clip: text;
+  color: transparent;
+}
+.page :is(a, button):focus-visible { outline: 3px solid var(--ice); outline-offset: 5px; }
+.page a, .label, .actions, .switcher button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ice);
+  font-weight: 550;
+}
+.page a:hover { color: #b7f5ff; }
+.actions { display: flex; flex-wrap: wrap; margin-top: 26px; gap: 14px 24px; }
+.page .start { background: #4be4fa; color: #021117; border-radius: 40px; padding: 0 22px; min-height: 46px; }
+.page .start:hover { color: #021117; background: #9cf4ff; }
+.page .hero { text-align: center; padding-top: clamp(44px, 6svh, 100px); }
+.label { margin-bottom: 18px; gap: 9px; }
+.hero .actions { justify-content: center; margin-bottom: clamp(32px, 4svh, 65px); }
+.body, .options p, .viewer p {
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.48;
+  color: #b0bdcf;
+  letter-spacing: -.018em;
+  text-wrap: pretty;
+  margin-top: 18px;
+}
+.body { margin-inline: auto; max-width: 36em; text-wrap: balance; }
+.connect, .viewer { border-top: 1px solid #ffffff20; }
+.connect h2 { max-width: 16em; }
+.options, .viewer { display: grid; grid-template-columns: 1fr 1fr; gap: 6vw; }
+.options { margin-top: clamp(32px, 4vw, 58px); }
+.options a { margin-top: 20px; }
+.options pre {
+  color: #c2f6fd;
+  border-left: 2px solid #57cfeb;
+  padding-left: 1em;
+  font-size: clamp(12px, 1.3vw, 16px);
+  line-height: 1.65;
+  margin-top: 18px;
+  white-space: pre-wrap;
+}
+.page strong { font-weight: 550; color: #fff; }
+.viewer { align-items: center; }
+.switcher { display: inline-flex; background: #111d31; border-radius: 40px; padding: 4px; margin: 28px 0; }
+.switcher button { color: #bdd0ee; border-radius: 30px; padding: 0 15px; min-height: 42px; font-size: 15px; }
+.switcher button[aria-pressed=true] { color: #041525; background: #77edff; }
+.preview {
+  position: relative;
+  display: grid;
+  align-items: center;
+  aspect-ratio: 1.14;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.preview::before {
+  content: "";
+  position: absolute;
+  inset: -24%;
+  z-index: -1;
+  background: radial-gradient(ellipse, #204a9485, transparent 69%);
+}
+.window { border-radius: 2.4cqw; overflow: hidden; box-shadow: 0 1px 0 #ffffff8a, 0 5cqw 10cqw #0009; }
+.window img { transform: scale(1.018); }
+.phones { display: flex; justify-content: center; }
+.phones img {
+  width: 37%;
+  height: auto;
+  border-radius: 6cqw;
+  border: 1.05cqw solid #040407;
+  box-shadow: 0 0 0 1px #adbad3, 0 0 0 2px #485269, 0 5cqw 12cqw #0009;
+}
+.phones img:first-child { transform: translate(-3%, -6%) rotate(-5deg); }
+.phones img:last-child { transform: translate(-1%, 6%) rotate(4deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .preview > div { animation: appear .32s ease-out; }
+  @keyframes appear { from { opacity: 0; translate: 0 8px; } }
+}
+@media (max-width: 800px) {
+  .options, .viewer { grid-template-columns: 1fr; gap: 40px; }
+  .preview { width: min(100%, 500px); margin-inline: auto; }
+  .switcher button { font-size: clamp(12px, 3.4vw, 15px); padding-inline: 10px; }
+  .hero .actions { gap: 12px 16px; font-size: 14px; }
+  .page .start { padding-inline: 16px; }
+}
+@media (max-width: 370px) {
+  .switcher button svg { display: none; }
+}

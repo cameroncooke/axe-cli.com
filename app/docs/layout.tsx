@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import type { ReactNode } from "react"
+import SiteHeader from "../_components/site-header"
+import { navigation } from "../_components/tool-page"
 import { DocsThemeScript } from "./_components/theme-script"
 import "./_styles/docs.css"
 
@@ -33,6 +35,7 @@ export default function DocsLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <DocsThemeScript />
+      <SiteHeader groups={navigation} />
       {children}
     </>
   )

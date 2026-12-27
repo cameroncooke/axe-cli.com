@@ -1,3 +1,5 @@
+import { ArrowRight } from "lucide-react"
+import SiteHeader from "./site-header"
 import Image from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
@@ -6,54 +8,45 @@ export const APP_STORE_URL = "https://apps.apple.com/app/id6836545597"
 export const ISSUES_URL = "https://github.com/cameroncooke/AXe/issues"
 export const MAC_APP_URL = "https://github.com/cameroncooke/AXe/releases/latest/download/AXe.dmg"
 
-/** AXe's three tools. Each has its own page, and every one of those pages links to the other two. */
-export const TOOLS = [
-  { id: "automation", label: "UI automation", href: "/automation", gives: "Your agent tests its own work." },
-  { id: "mirror", label: "Mirror", href: "/mirror", gives: "Your simulator, in your hand." },
-  { id: "builds", label: "Builds", href: "/builds", gives: "The real app, on your phone." },
-] as const
-export type ToolID = (typeof TOOLS)[number]["id"]
+export function AppStoreBadge({ height = 52 }: { height?: number }) {
+  return (
+    <a href={APP_STORE_URL} className="inline-flex w-fit transition-opacity hover:opacity-85">
+      <Image
+        src="/mirror/app-store-badge.svg"
+        alt="Download AXe Mirror on the App Store"
+        width={height * 3}
+        height={height}
+        className="max-w-full"
+      />
+    </a>
+  )
+}
 
-/** The Mac app runs Mirror and Builds for you. It is a page of its own, not a fourth tool. */
-export const MAC_PAGE = { label: "Mac app", href: "/mac" } as const
+const features = [
+  { id: "automation", label: "Device control", href: "/automation", summary: "Use the CLI with agents, scripts and CI/CD." },
+  { id: "streaming", label: "Simulator streaming", href: "/streaming", summary: "Control a remote simulator from a Mac, iPhone or iPad." },
+  { id: "builds", label: "Install builds", href: "/builds", summary: "Install signed builds directly from your Mac." },
+  { id: "developer-vpn", label: "Developer VPN", href: "/developer-vpn", summary: "Debug apps on your device with Xcode over the internet." },
+] as const
+
+const tools = [
+  { id: "cli", label: "AXe CLI", href: "/cli", summary: "Command line for developers and agents." },
+  { id: "mac", label: "AXe for Mac", href: "/mac", summary: "Menu bar controls and simulator viewer." },
+  { id: "mirror", label: "AXe Mirror", href: "/mirror", summary: "The client for iPhone and iPad." },
+] as const
+
+export const navigation = [
+  { label: "Features", items: features },
+  { label: "Tools", items: tools },
+] as const
+
+type ToolID = (typeof features)[number]["id"] | (typeof tools)[number]["id"]
 
 /** The header and footer the tool pages share. The page lays out its own content. */
-export function ToolShell({ current, children }: { current?: ToolID | "mac"; children: ReactNode }) {
+export function ToolShell({ children }: { current?: ToolID; children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-axe-dark-100 text-axe-text-primary circuit-bg">
-      <header className="border-b border-axe-dark-600/50 bg-axe-dark-100/80 backdrop-blur-xl sticky top-0 z-50">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center gap-4 h-16">
-            <Link href="/" className="flex shrink-0 items-center gap-1 hover:opacity-80 transition-opacity">
-              <Image src="/icon.png" alt="AXe" width={32} height={32} className="w-8 h-8 rounded-lg icon-glow" />
-              {/* The wordmark gives way on a narrow screen, where the five links need the width. */}
-              <Image src="/axe-text.png" alt="" width={791} height={315} className="h-6 w-auto max-[560px]:hidden" />
-            </Link>
-            <nav className="flex items-center gap-3 min-[400px]:gap-4 sm:gap-8">
-              {TOOLS.map((tool) => (
-                <Link
-                  key={tool.id}
-                  href={tool.href}
-                  aria-current={tool.id === current ? "page" : undefined}
-                  className={`whitespace-nowrap text-sm transition-colors hover:text-axe-cyan ${tool.id === current ? "text-axe-cyan" : "text-axe-text-secondary"}`}
-                >
-                  {tool.label}
-                </Link>
-              ))}
-              <Link
-                href={MAC_PAGE.href}
-                aria-current={current === "mac" ? "page" : undefined}
-                className={`whitespace-nowrap text-sm transition-colors hover:text-axe-cyan ${current === "mac" ? "text-axe-cyan" : "text-axe-text-secondary"}`}
-              >
-                {MAC_PAGE.label}
-              </Link>
-              <Link href="/docs" className="whitespace-nowrap text-sm text-axe-text-secondary hover:text-axe-cyan transition-colors">
-                Docs
-              </Link>
-            </nav>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen flex flex-col bg-axe-dark-100 text-axe-text-primary">
+      <SiteHeader groups={navigation} />
 
       <main className="flex-1">{children}</main>
 
@@ -66,12 +59,6 @@ export function ToolShell({ current, children }: { current?: ToolID | "mac"; chi
               <span className="text-sm text-axe-text-muted ml-2">&copy; {new Date().getFullYear()} Cameron Cooke</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-              <Link href={MAC_PAGE.href} className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
-                AXe for Mac
-              </Link>
-              <Link href="/cloud-agents" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
-                Cloud agents
-              </Link>
               <Link href="/mirror/support" className="text-sm text-axe-text-muted hover:text-axe-cyan transition-colors">
                 Support
               </Link>
@@ -117,7 +104,7 @@ export function Section({ id, eyebrow, title, intro, children }: { id: string; e
   return (
     <section id={id} className="scroll-mt-24 border-t border-axe-dark-600/30 py-16 lg:py-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        {eyebrow ? <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">{eyebrow}</p> : null}
+        {eyebrow ? <p className="mb-3 text-base font-semibold text-axe-cyan">{eyebrow}</p> : null}
         <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">{title}</h2>
         {intro ? <p className="mt-4 max-w-3xl text-lg leading-relaxed text-axe-text-secondary">{intro}</p> : null}
         <div className="mt-10">{children}</div>
@@ -170,26 +157,22 @@ export function Step({ n, title, children, picture }: { n: number; title: string
   )
 }
 
-/** The other tools, at the foot of a page: two on a tool's own page, all three anywhere else. */
+/** Continue to one related capability without repeating the main navigation. */
 export function OtherTools({ current }: { current?: ToolID }) {
+  const next = current === "automation" || current === "mac" ? "streaming"
+    : current === "streaming" || current === "mirror" ? "builds"
+    : current === "builds" ? "developer-vpn" : "automation"
+  const feature = features.find(item => item.id === next)!
   return (
-    <section className="border-t border-axe-dark-600/30 py-16">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-axe-cyan">{current ? "The rest of the toolbox" : "The toolbox"}</p>
-        <div className={`mt-6 grid gap-5 ${current ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
-          {TOOLS.filter((tool) => tool.id !== current).map((tool) => (
-            <Link
-              key={tool.id}
-              href={tool.href}
-              className="card-glow group rounded-xl border border-axe-dark-600/50 bg-axe-dark-200/50 p-6 transition-colors hover:border-axe-cyan/40"
-            >
-              <p className="font-mono text-xs uppercase tracking-[0.18em] text-axe-cyan">{tool.label}</p>
-              <p className="mt-2 text-xl font-semibold text-white">{tool.gives}</p>
-              <p className="mt-3 text-sm text-axe-cyan group-hover:text-axe-cyan-light">Read more →</p>
-            </Link>
-          ))}
+    <div className="border-t border-white/10">
+      <Link className="group mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-10 sm:py-14" href={feature.href}>
+        <div>
+          <p className="text-sm font-medium text-cyan-300">Explore next</p>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl">{feature.label}</h2>
+          <p className="mt-2 text-[#adbbd1]">{feature.summary}</p>
         </div>
-      </div>
-    </section>
+        <ArrowRight className="shrink-0 text-cyan-300 transition-transform motion-safe:group-hover:translate-x-2" />
+      </Link>
+    </div>
   )
 }

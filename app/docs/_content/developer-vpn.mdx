@@ -1,12 +1,12 @@
 <PageHeader
   breadcrumbs={["Docs", "Remote", "Developer VPN"]}
   title="Developer VPN"
-  lede="Let Xcode on a Mac build, run and debug on an iPhone or iPad that is somewhere else. Developer VPN is the device's side, inside AXe Mirror, and the Wireless Bridge is the Mac's. The Mac can be the one at home while you are out, or a cloud Mac that has never seen your device."
+  lede="Developer VPN connects Xcode on your home Mac or a cloud Mac to your iPhone or iPad over the internet. Xcode builds your app on the Mac, then installs, runs and debugs it directly on the physical device."
   meta={["Beta", "AXe Mirror 1.3 or later", "Off until you turn it on"]}
 />
 
 <Callout variant="warn" title="This is a beta">
-It works, and it has limits: it serves one device at a time, and a device on mobile data alone will not start a new connection with Xcode, only keep one it has. Mirror and installing builds never need it. If it is not for you yet, leave it off and nothing changes.
+The bridge supports one device at a time. Start each new Xcode connection on Wi-Fi, including a hotspot. Once Xcode connects, you can switch to mobile data. Simulator streaming and signed build downloads work without Developer VPN.
 </Callout>
 
 ## What it is for
@@ -17,7 +17,7 @@ With the bridge on and Developer VPN connected, it stays. Your Mac at home, and 
 
 The Mac does not have to be yours at home. A cloud Mac started from an image has no devices and nobody at its screen. Install `axe` on it, start the two services, pair from AXe Mirror, and Xcode there can use the phone in your hand: see [A cloud Mac](#a-cloud-mac).
 
-It is a separate thing from Mirror. Mirror shows your Mac's simulators on your phone. Developer VPN lets your Mac reach your phone. A Mac's screen in the app has a section for each, beside its apps, and turning one on never starts the other.
+When you stream a simulator, the app runs on the Mac. With Developer VPN, the app runs on your iPhone or iPad. In AXe Mirror you can start either feature independently.
 
 ## How it works
 
@@ -33,9 +33,9 @@ Xcode does not know anything has changed. It finds the iPhone where it expects t
 
 ## What you need
 
-- **An iPhone or iPad with AXe Mirror 1.3 or later**, with Developer Mode on, paired with the Mac in the app. A device you paired with an older version needs no pairing again: connect to the Mac once from 1.3.
-- **AXe 2.4 or later on an Apple silicon Mac with Xcode.** The Wireless Bridge comes with [AXe for Mac](/docs/axe-for-mac) and with `axe` from Homebrew alike.
-- **Any internet connection on both.** The device never has to be on the Mac's network, and never has to be plugged into it.
+- **An iPhone or iPad with [AXe Mirror](/docs/mirror#get-the-app) 1.3 or later.** Turn on Developer Mode. If you already paired in an older version of AXe Mirror, connect once after updating.
+- **An Apple silicon Mac with AXe 2.4 or later and Xcode 27 or later selected.** Use [AXe for Mac](/docs/axe-for-mac) on your desktop or [the AXe CLI](/docs/installation#install-with-homebrew) on a headless Mac. Both include Wireless Bridge.
+- **Internet access on both devices.** The iPhone or iPad must be on Wi-Fi to start an Xcode connection. It can use a different network from the Mac.
 
 ## Set it up
 
@@ -168,7 +168,7 @@ The Mac does the same for the iPhone: the bridge's check-list names the AXe Mirr
 | Developer VPN says Not set up | One side is from before the VPN. Update AXe on the Mac and AXe Mirror on the phone, then connect to the Mac once from the app. There is no need to pair again. |
 | The bridge says Waiting for iPhone | Turn on Developer VPN for that Mac in AXe Mirror. |
 | "Pair this device with Xcode" | Xcode on that Mac has never met the device. Open Settings › Privacy & Security › Developer Mode on it and tap the Mac: see [Pairing with Xcode](#pairing-with-xcode). |
-| The Mac is not listed in Settings | Keep the Developer Mode screen open for a few seconds with the VPN connected. If the app says that Mac cannot pair from here, it says why: usually an Xcode older than 27. Update Xcode there, or connect the device to that Mac with a cable once and trust it. |
+| The Mac is not listed in Settings | Keep the Developer Mode screen open. On the Mac, check that Xcode 27 or later is selected and Wireless Bridge is running. |
 | "has not been seen on this Wi-Fi yet" | The device runs an AXe Mirror older than 1.3. Update it, or unlock it on the Mac's network and run `axe remote service setup bridge --capture`. |
 | "This copy of AXe does not include the bridge" | That `axe` was built from source without it. Install AXe from Homebrew, or [AXe for Mac](/docs/axe-for-mac). |
 | The VPN is connected but Xcode lost the device | The connection Xcode had has dropped. On any Wi-Fi network it comes back by itself. On mobile data alone, join a Wi-Fi network for a moment. |

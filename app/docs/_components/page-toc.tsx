@@ -37,6 +37,9 @@ export function PageToc() {
     if (headings.length === 0) return
     const visible = new Set<string>()
     const ids = headings.map((h) => h.id)
+    const firstHeading = document.getElementById(ids[0])
+    if (!firstHeading) return
+    const offset = getComputedStyle(firstHeading).scrollMarginTop
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -46,7 +49,7 @@ export function PageToc() {
         const first = ids.find((id) => visible.has(id))
         if (first) setActiveId(first)
       },
-      { rootMargin: "-84px 0px -70% 0px", threshold: 0 }
+      { rootMargin: `-${offset} 0px -60% 0px`, threshold: 0 }
     )
     for (const h of headings) {
       const el = document.getElementById(h.id)

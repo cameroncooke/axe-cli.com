@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import Link from "next/link"
 import Image from "next/image"
-import { ArrowDown, Check, CircleCheck, Cloud, ChevronRight, CirclePlay, Hand, Pause, Play, RotateCcw, X } from "lucide-react"
+import { ArrowDown, Check, ChevronRight, CirclePlay, Hand, Pause, RotateCcw, X } from "lucide-react"
 import s from "./cloud.module.css"
 
 const media = "/cloud-agents/story/"
@@ -20,58 +21,107 @@ export function Journey({ children }: { children: ReactNode }) {
     const phone = intro.querySelector<HTMLElement>(`.${s.product}`)!
     const demo = mirror.querySelector<HTMLElement>(`.${s.demo}`)!
     const duo = demo.querySelector<HTMLElement>(`.${s.duo}`)!
-    const frames = phone.querySelector<HTMLElement>(`.${s.frames}`)!
+    const frames = phone.querySelector<HTMLCanvasElement>(`.${s.frames}`)!
+    const context = frames.getContext("2d")
     const scenes = Array.from(page.querySelectorAll<HTMLElement>("[data-scene]"))
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)")
-    // Each WebP holds twelve views of the same hinged Blender model (four columns, three rows).
-    // Keep the previous pose visible while the next sheet loads.
+    const anchor = track.querySelector<HTMLElement>("#simulator")!
     const sheets: HTMLImageElement[] = []
     let frame = 0
-    function renderFold(progress: number) {
-      const index = Math.round(progress * 60)
-      track.style.setProperty("--flat", index === 60 ? "visible" : "hidden")
-      track.style.setProperty("--fold", index === 60 ? "hidden" : "visible")
-      if (index === 0 || index === 60) {
+    let lastPose = -1
+    let progress = 0
+    let target = 0
+    let previousTime = 0
+    let layoutChanged = true
+
+    // Copy just one of the twelve poses to the screen. Scaling the entire 4 × 3
+    // background with the moving phone creates large intermediate surfaces in Safari.
+    function renderFold(turn: number) {
+      const pose = Math.round(turn * 60)
+      if (pose === lastPose) return
+      lastPose = pose
+      track.style.setProperty("--flat", pose === 60 ? "visible" : "hidden")
+      track.style.setProperty("--fold", pose === 60 ? "hidden" : "visible")
+      const sheet = sheets[Math.floor(pose / 12)]
+      if (pose === 0 || pose === 60 || !sheet?.naturalWidth || !context) {
         phone.style.removeProperty("--cover")
-        frames.style.backgroundImage = "none"
+        frames.hidden = true
         return
       }
-      const sheet = sheets[Math.floor(index / 12)]
-      if (!sheet?.naturalWidth) return
+      const w = sheet.naturalWidth / 4
+      const h = sheet.naturalHeight / 3
+      if (frames.width !== w || frames.height !== h) {
+        frames.width = w
+        frames.height = h
+      }
+      context.clearRect(0, 0, w, h)
+      context.drawImage(sheet, pose % 4 * w, Math.floor(pose % 12 / 4) * h, w, h, 0, 0, w, h)
       phone.style.setProperty("--cover", "hidden")
-      frames.style.backgroundImage = `url("${sheet.src}")`
-      frames.style.backgroundPosition = `${index % 4 * 100 / 3}% ${Math.floor(index % 12 / 4) * 50}%`
+      frames.hidden = false
     }
-    function update() {
+
+    function update(now: number) {
       frame = 0
-      if (!page.classList.contains(s.motion)) return
+      if (!page.classList.contains(s.motion) || document.hidden) return
       const bounds = track.getBoundingClientRect()
-      const duration = bounds.height - stage.offsetHeight
-      const scroll = clamp((65 - bounds.top) / duration)
-      const t = clamp((scroll - .025) / .81)
-      const turn = t * t * (3 - 2 * t)
-      const positions = scenes.map(scene => scene.getBoundingClientRect())
+      const height = stage.offsetHeight
+      const distance = 65 - bounds.top
+      if (distance > height * .1) target = 1
+      else if (distance < height * .03) target = 0
+
+      // Layout below the fold only changes when the page scrolls or resizes.
+      if (layoutChanged) {
+        layoutChanged = false
+        const positions = scenes.map(scene => scene.getBoundingClientRect())
+        positions.forEach(({ top, height }, i) => {
+          const travel = clamp((window.innerHeight - top) / Math.min(window.innerHeight, height))
+          const style = scenes[i].style
+          const value = travel.toFixed(4)
+          if (style.getPropertyValue("--journey") !== value) style.setProperty("--journey", value)
+        })
+      }
+
+      const elapsed = previousTime ? Math.min(now - previousTime, 100) : 0
+      previousTime = 0
+      if (bounds.bottom < height * .85 || progress === target || !sheets.every(sheet => sheet.complete)) return
+      progress = clamp(progress + elapsed / (target ? 3200 : -1150))
+      const turn = progress * progress * (3 - 2 * progress)
       track.style.setProperty("--turn", turn.toFixed(4))
       renderFold(turn)
-      intro.inert = turn > .32
-      mirror.inert = turn < .992
-      positions.forEach(({ top, height }, index) => {
-        const travel = clamp((window.innerHeight - top) / Math.min(window.innerHeight, height))
-        scenes[index].style.setProperty("--journey", travel.toFixed(4))
-      })
+      intro.toggleAttribute("inert", turn > .32)
+      mirror.toggleAttribute("inert", progress !== 1)
+      if (progress !== target) {
+        previousTime = now
+        frame = requestAnimationFrame(update)
+      }
     }
-    const request = () => { if (!frame) frame = requestAnimationFrame(update) }
+
+    function request() {
+      layoutChanged = true
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+
+    let viewportWidth = 0
+    let fits = false
     function apply() {
       const stacked = getComputedStyle(phone).position === "relative"
-      const fits = !stacked ? window.innerHeight >= 570 :
-        window.innerHeight >= Math.max(700, Math.min(950, window.innerWidth + 370))
-      page.classList.toggle(s.motion, motion.matches && fits)
-      if (motion.matches && fits) {
+      // Safari's controls can resize the viewport mid-gesture. Keep the same scene
+      // on touch screens until a width change (rotation or a split view resize).
+      if (viewportWidth !== window.innerWidth || !matchMedia("(pointer: coarse)").matches) {
+        viewportWidth = window.innerWidth
+        const minimum = stacked ? Math.max(615, Math.min(900, viewportWidth + 245)) : 570
+        fits = anchor.offsetHeight + 65 >= minimum
+      }
+      const animate = motion.matches && fits && !!context
+      page.classList.toggle(s.motion, animate)
+      if (animate) {
+        mirror.toggleAttribute("inert", progress !== 1)
         if (!sheets.length) {
+          const folder = matchMedia("(pointer: coarse), (max-width: 900px)").matches ? "compact/" : ""
           for (let i = 0; i < 5; i++) {
             const sheet = new window.Image()
-            sheet.onload = request
-            sheet.src = media + "duo/fold-" + i + ".webp"
+            sheet.onload = sheet.onerror = request
+            sheet.src = media + "duo/" + folder + "fold-" + i + ".webp"
             sheets.push(sheet)
           }
         }
@@ -84,24 +134,33 @@ export function Journey({ children }: { children: ReactNode }) {
         track.style.setProperty("--scale", String(duo.offsetWidth / phone.offsetWidth * 84.1 / 164.6))
         request()
       } else {
+        progress = previousTime = target = 0
+        track.style.removeProperty("--turn")
         renderFold(0)
         intro.inert = mirror.inert = false
         scenes.forEach(scene => scene.style.removeProperty("--journey"))
       }
     }
     apply()
-    const resize = new ResizeObserver(apply)
-    for (const item of [page, phone, duo]) resize.observe(item)
+    let resizeFrame = 0
+    const resize = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(apply)
+    })
+    for (const item of [page, anchor, phone, duo]) resize.observe(item)
     motion.addEventListener("change", apply)
+    document.addEventListener("visibilitychange", request)
     window.addEventListener("scroll", request, { passive: true })
-    window.addEventListener("resize", apply)
+    window.addEventListener("resize", request)
     return () => {
       cancelAnimationFrame(frame)
-      sheets.forEach(sheet => { sheet.onload = null })
+      sheets.forEach(sheet => { sheet.onload = sheet.onerror = null })
       resize.disconnect()
+      cancelAnimationFrame(resizeFrame)
       motion.removeEventListener("change", apply)
+      document.removeEventListener("visibilitychange", request)
       window.removeEventListener("scroll", request)
-      window.removeEventListener("resize", apply)
+      window.removeEventListener("resize", request)
     }
   }, [])
   return <div className={s.page} ref={root}>{children}</div>
@@ -146,7 +205,7 @@ const walkthrough = [
 ]
 
 export function MirrorDemo() {
-  const [mode, setMode] = useState<"list" | "sheet" | "agent">("list")
+  const [mode, setMode] = useState<"list" | "try" | "sheet" | "agent">("list")
   const [guide, setGuide] = useState(true)
   const [playing, setPlaying] = useState(false)
   const [chapter, setChapter] = useState(0)
@@ -154,38 +213,59 @@ export function MirrorDemo() {
   const player = useRef<HTMLVideoElement>(null)
   const current = walkthrough[chapter]
 
+  const pausedByUser = useRef(false)
   useEffect(() => {
-    if (!guide) return
-    const film = player.current!
     const mirror = container.current!
+    const film = player.current
     const still = matchMedia("(prefers-reduced-motion: reduce)")
     let visible = false
+    let timer = 0
     function update() {
-      if (!visible || mirror.inert) film.pause()
-      else if (!still.matches && film.currentTime === 0) film.play().catch(() => {})
+      clearTimeout(timer)
+      if (mirror.inert) {
+        // Returning to the cover starts a fresh walkthrough on the next unfold.
+        if (film && film.currentTime > 0) film.currentTime = 0
+        pausedByUser.current = false
+        setMode("list")
+        setGuide(true)
+        setChapter(0)
+      }
+      if (!visible || mirror.inert || document.hidden || still.matches || mirror.querySelector("dialog[open]")) {
+        film?.pause()
+        return
+      }
+      if (pausedByUser.current) return
+      if (film && !film.ended) film.play().catch(() => {})
+      else if (mode === "try") timer = window.setTimeout(() => setMode("sheet"), 2600)
     }
     const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.intersectionRatio >= .8
+      visible = entry.intersectionRatio >= .9
       update()
-    }, { threshold: .8 })
-    // The opening scene stays on screen while the device unfolds. Wait for its controls.
+    }, { threshold: .9, rootMargin: "-65px 0px 0px" })
     const opening = new MutationObserver(update)
-    opening.observe(mirror, { attributes: true, attributeFilter: ["inert"] })
-    observer.observe(film)
+    opening.observe(mirror, { attributes: true, subtree: true, attributeFilter: ["inert", "open"] })
+    observer.observe(mirror.querySelector(`.${s.duo}`)!)
+    document.addEventListener("visibilitychange", update)
+    still.addEventListener("change", update)
     return () => {
+      clearTimeout(timer)
       opening.disconnect()
       observer.disconnect()
+      document.removeEventListener("visibilitychange", update)
+      still.removeEventListener("change", update)
     }
-  }, [guide])
+  }, [guide, mode])
 
   function playGuide(jump: boolean) {
     const film = player.current!
-    if (!jump && !film.paused) return film.pause()
+    pausedByUser.current = !jump && !film.paused
+    if (pausedByUser.current) return film.pause()
     if (jump && current.tap > film.currentTime) film.currentTime = current.tap - .18
     film.play().catch(() => {})
   }
 
   function finishGuide() {
+    setMode(player.current?.ended ? "try" : "list")
     setGuide(false)
     setPlaying(false)
     setChapter(0)
@@ -214,7 +294,7 @@ export function MirrorDemo() {
                 current.tap > 0
                   ? <button onClick={() => playGuide(true)}><Hand /> {current.title}</button>
                   : <strong className={s.receiving}>{current.title}</strong>
-              ) : sheet ? <a href="#vpn">Connect iPhone <ArrowDown /></a> :
+              ) : sheet ? <Link href="#vpn">Connect iPhone <ArrowDown /></Link> :
                 <button onClick={() => setMode(watching ? "list" : "sheet")}>
                   <Hand /> {watching ? "Take control" : "Tap Scan ticket"}
                 </button>}
@@ -263,70 +343,10 @@ export function MirrorDemo() {
               {watching ? <X size={18} /> : <CirclePlay size={18} />}
               {watching ? "Return to demo" : "Watch Grok test the app"}
             </button>
-            <button onClick={() => { setMode("list"); setGuide(true) }}><RotateCcw /> Replay connection</button>
+            <button onClick={() => { pausedByUser.current = false; setMode("list"); setGuide(true) }}><RotateCcw /> Replay connection</button>
           </div>
         )}
       </div>
     </div>
-  )
-}
-
-const actions = [
-  { at: 0, text: "Agent builds Trips on the cloud Mac" },
-  { at: 1.95, text: "Agent installs Trips on your iPhone" },
-  { at: 4.5, text: "Agent opens Trips" },
-  { at: 6.35, text: "Agent taps Scan ticket remotely" },
-  { at: 8.45, text: "You scan the Lisbon ticket" },
-]
-
-export function Scan() {
-  const video = useRef<HTMLVideoElement>(null)
-  const [state, setState] = useState<"play" | "pause" | "replay">("play")
-  const [step, setStep] = useState(0)
-  useEffect(() => {
-    const player = video.current!
-    const still = matchMedia("(prefers-reduced-motion: reduce)")
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.intersectionRatio >= .75 && !still.matches && player.currentTime === 0) {
-        player.play().catch(() => {})
-      } else if (!entry.isIntersecting) player.pause()
-    }, { threshold: [0, .75] })
-    observer.observe(player)
-    return () => observer.disconnect()
-  }, [])
-
-  function sync() {
-    const time = video.current!.currentTime
-    setStep(time >= 12.65 ? actions.length : actions.filter(action => time >= action.at).length - 1)
-  }
-
-  return (
-    <section className={s.device} data-scene="" id="iphone">
-      <div className={s.words}>
-        <p className={s.label}><Cloud size={20} /> Grok Build on the cloud Mac</p>
-        <h2>The agent taps.<br /> <span>You scan.</span></h2>
-        <p className={s.body}>The agent uses Xcode on the cloud Mac to build Trips and install it on your paired iPhone.</p>
-        <ol className={s.actions}>
-          {actions.map(({ text }, index) => (
-            <li key={text} aria-current={index === step ? "step" : undefined} data-done={index < step}>
-              <CircleCheck size={19} />{text}
-            </li>
-          ))}
-        </ol>
-        <button className={s.watch} onClick={() => {
-          const player = video.current!
-          if (player.paused) player.play().catch(() => {})
-          else player.pause()
-        }}>
-          {state === "pause" ? <Pause size={16} /> : state === "play" ? <Play size={16} /> : <RotateCcw size={16} />}
-          {state === "pause" ? "Pause demo" : state === "play" ? "Play demo" : "Replay demo"}
-        </button>
-      </div>
-      <div className={s.scan}>
-        <video ref={video} src={media + "desk.mp4"} muted playsInline preload="none" poster={media + "desk.webp"}
-          aria-label="Trips appears on the iPhone Home Screen. The agent opens Trips and taps Scan ticket. You scan the Lisbon ticket to open the booking."
-          onPlay={sync} onTimeUpdate={sync} onPlaying={() => setState("pause")} onEnded={() => setState("replay")} onPause={() => setState("play")} />
-      </div>
-    </section>
   )
 }

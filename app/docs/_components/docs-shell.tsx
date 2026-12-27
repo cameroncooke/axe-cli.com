@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
@@ -13,7 +12,7 @@ import { PageToc } from "./page-toc"
 type Theme = "light" | "dark"
 
 const TOPBAR_LINKS: { slug: DocSlug; label: string }[] = [
-  { slug: "introduction", label: "Docs" },
+  { slug: "introduction", label: "Overview" },
   { slug: "command-reference", label: "Commands" },
   { slug: "changelog", label: "Changelog" },
 ]
@@ -32,6 +31,8 @@ export function DocsShell({ activeSlug, children }: { activeSlug: DocSlug; child
   const router = useRouter()
   const pathname = usePathname()
   const searchInputRef = useRef<HTMLInputElement | null>(null)
+  const sidebarSearchRef = useRef<HTMLInputElement>(null)
+  const contentsButton = useRef<HTMLButtonElement>(null)
   const [theme, setTheme] = useState<Theme>(() => readInitialTheme())
   const [sidebarOn, setSidebarOn] = useState<boolean>(() => readInitialSidebar())
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
@@ -52,7 +53,7 @@ export function DocsShell({ activeSlug, children }: { activeSlug: DocSlug; child
   }, [sidebarOn])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    if (!window.location.hash) window.scrollTo(0, 0)
     setMobileNavOpen(false)
     setSearchOpen(false)
   }, [pathname])
@@ -85,13 +86,33 @@ export function DocsShell({ activeSlug, children }: { activeSlug: DocSlug; child
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault()
-        searchInputRef.current?.focus()
+        if (searchInputRef.current?.offsetWidth) {
+          searchInputRef.current.focus()
+        } else {
+          setMobileNavOpen(true)
+          requestAnimationFrame(() => sidebarSearchRef.current?.focus())
+        }
         setSearchOpen(true)
       }
     }
     window.addEventListener("keydown", handler)
     return () => window.removeEventListener("keydown", handler)
   }, [])
+
+  useEffect(() => {
+    if (!mobileNavOpen && !searchOpen) return
+    const dismiss = (event: Event) => {
+      if (!(event.target instanceof Element)) return
+      if (!event.target.closest(".docs-root .sidebar, .docs-root .tb-burger")) setMobileNavOpen(false)
+      if (!event.target.closest(".docs-root .search, .docs-root .sb-search")) setSearchOpen(false)
+    }
+    document.addEventListener("pointerdown", dismiss)
+    document.addEventListener("focusin", dismiss)
+    return () => {
+      document.removeEventListener("pointerdown", dismiss)
+      document.removeEventListener("focusin", dismiss)
+    }
+  }, [mobileNavOpen, searchOpen])
 
   const runSearch = () => {
     const first = searchResults[0]
@@ -136,7 +157,8 @@ export function DocsShell({ activeSlug, children }: { activeSlug: DocSlug; child
     <div className={variant === "topbar" ? "search" : "sb-search"}>
       <span className="si"><Icons.Search size={14} /></span>
       <input
-        ref={variant === "topbar" ? searchInputRef : undefined}
+        ref={variant === "topbar" ? searchInputRef : sidebarSearchRef}
+        aria-label="Search docs"
         value={searchQuery}
         placeholder="Search docs, commands, flags…"
         onChange={(e) => {
@@ -146,7 +168,10 @@ export function DocsShell({ activeSlug, children }: { activeSlug: DocSlug; child
         onFocus={() => setSearchOpen(true)}
         onKeyDown={(e) => {
           if (e.key === "Enter") runSearch()
-          if (e.key === "Escape") setSearchOpen(false)
+          if (e.key === "Escape" && searchOpen) {
+            e.stopPropagation()
+            setSearchOpen(false)
+          }
         }}
       />
       {variant === "topbar" ? <kbd>⌘ K</kbd> : null}
@@ -157,32 +182,26 @@ export function DocsShell({ activeSlug, children }: { activeSlug: DocSlug; child
   return (
     <div className={`docs-root${sidebarOn ? "" : " no-sidebar"}${mobileNavOpen ? " mobile-nav-open" : ""}`}>
       <div className="topbar">
+        <button className="ic-btn sidebar-toggle" aria-label="Toggle sidebar" aria-controls="docs-sidebar" aria-expanded={sidebarOn} type="button" onClick={() => setSidebarOn((v) => !v)}>
+          <Icons.SidebarIc size={16} />
+        </button>
         <button
           className="tb-burger ic-btn"
           type="button"
-          aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
+          ref={contentsButton}
+          aria-expanded={mobileNavOpen}
+          aria-controls="docs-sidebar"
           onClick={() => setMobileNavOpen((v) => !v)}
         >
           {mobileNavOpen ? <Icons.X size={18} /> : <Icons.List size={18} />}
+          Contents
         </button>
-        <Link className="brand" href="/docs">
-          <span className="brand-logo" aria-hidden>
-            <Image src="/icon.png" alt="" width={28} height={28} priority />
-          </span>
-          <div className="brand-title">
-            AXe
-            <span className="brand-chip">docs</span>
-          </div>
-        </Link>
-        <div className="tb-divider" />
-        <nav>
-          <Link href="/" className="tb-home">← axe-cli.com</Link>
+        <nav aria-label="Documentation">
           {TOPBAR_LINKS.map((item) => (
             <Link key={item.slug} href={docPath(item.slug)} className={activeSlug === item.slug ? "active" : ""}>
               {item.label}
             </Link>
           ))}
-          <a href="https://github.com/cameroncooke/AXe" target="_blank" rel="noreferrer">GitHub ↗</a>
         </nav>
         <div className="grow" />
         <PageActions activeSlug={activeSlug} />
@@ -190,17 +209,20 @@ export function DocsShell({ activeSlug, children }: { activeSlug: DocSlug; child
         <button className="ic-btn" aria-label="Toggle theme" type="button" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>
           {theme === "light" ? <Icons.Moon size={14} /> : <Icons.Sun size={14} />}
         </button>
-        <button className="ic-btn" aria-label="Toggle sidebar" type="button" onClick={() => setSidebarOn((v) => !v)}>
-          <Icons.SidebarIc size={14} />
-        </button>
         <Link className="cta-install" href="/docs/installation">
           <Icons.Download size={14} /> Install
         </Link>
       </div>
 
       <div className="docs-body">
-        <div className="sidebar-backdrop" aria-hidden onClick={() => setMobileNavOpen(false)} />
-        <aside className="sidebar">
+        <div className="sidebar-backdrop" aria-hidden />
+        <aside className="sidebar" id="docs-sidebar" aria-label="Documentation contents"
+          onKeyDown={event => {
+            if (event.key === "Escape" && mobileNavOpen) {
+              setMobileNavOpen(false)
+              contentsButton.current?.focus()
+            }
+          }}>
           {renderSearchInput("sidebar")}
           {SIDEBAR_GROUPS.map((group) => {
             const GroupIcon = Icons[group.icon]
