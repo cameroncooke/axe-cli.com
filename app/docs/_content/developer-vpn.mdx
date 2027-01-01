@@ -78,6 +78,8 @@ axe remote status --watch         # each step, and the pairing code when there i
 
 Then connect Developer VPN in AXe Mirror and pair with Xcode from Settings, as above. [Working with a cloud agent](/cloud-agents) walks through a whole feature this way, from the first prompt to the hand-off. `axe remote status --json` gives the code to a script as `bridge.xcodePairing.code`, and `bridge.state` reaches `ready` when Xcode has the device.
 
+A cloud Mac has none of your certificates either. For the agent to build your app for the device, not only install a build you made, see [Signing for Cloud Agents](/docs/signing).
+
 Both services are started again if they stop by themselves. They do not come back after the Mac restarts: run the two `start` commands again.
 
 ### From the command line
@@ -180,5 +182,6 @@ The Mac does the same for the iPhone: the bridge's check-list names the AXe Mirr
 - [AXe for Mac](/docs/axe-for-mac)
 - [AXe Mirror](/docs/mirror)
 - [Background Services](/docs/remote-services)
+- [Signing for Cloud Agents](/docs/signing)
 - [Physical iPhone & iPad](/docs/physical-devices)
 - [AXe Mirror privacy policy](/mirror/privacy)

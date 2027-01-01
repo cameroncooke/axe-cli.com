@@ -18,6 +18,7 @@ export type DocSlug =
   | "axe-for-mac"
   | "remote-services"
   | "developer-vpn"
+  | "signing"
   | "physical-devices"
   | "iphone-duo"
   | "agent-mode"
@@ -63,6 +64,7 @@ export const PAGES_ORDER: DocSlug[] = [
   "axe-for-mac",
   "remote-services",
   "developer-vpn",
+  "signing",
   "physical-devices",
   "iphone-duo",
   "agent-mode",
@@ -178,6 +180,12 @@ export const PAGE_META: Record<DocSlug, DocRoute> = {
     group: "Remote",
     description: "Connect Xcode to your iPhone or iPad over the internet. Build on the Mac, then install, run and debug your app on the device.",
   },
+  signing: {
+    slug: "signing",
+    title: "Signing for Cloud Agents",
+    group: "Remote",
+    description: "Let a coding agent on a cloud Mac sign builds for your iPhone. The agent asks for your signing key and you allow it in AXe Mirror or AXe for Mac.",
+  },
   "physical-devices": {
     slug: "physical-devices",
     title: "Physical iPhone & iPad",
@@ -255,7 +263,7 @@ export const SIDEBAR_GROUPS: SidebarGroup[] = [
   {
     label: "Remote",
     icon: "Zap",
-    items: [{ slug: "mirror" }, { slug: "axe-for-mac" }, { slug: "remote-services" }, { slug: "developer-vpn" }],
+    items: [{ slug: "mirror" }, { slug: "axe-for-mac" }, { slug: "remote-services" }, { slug: "developer-vpn" }, { slug: "signing" }],
   },
   { label: "Devices", icon: "Smartphone", items: [{ slug: "physical-devices" }, { slug: "iphone-duo" }] },
   {

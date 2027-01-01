@@ -171,6 +171,20 @@ axe remote service setup bridge
 
 `remote pair` shows a one-time code for the AXe Mirror app on an iPhone or iPad. `remote` starts the host: paired devices choose, boot or create a simulator and install the builds this Mac offers. `remote mirror` starts it on one booted simulator. `remote devices` lists the paired devices and `remote unpair` removes one. `remote build` builds an app for Ad Hoc distribution and offers it to install, `remote publish` offers an IPA you already have, and `remote builds` lists and manages what is on offer. Apple silicon Macs only. `remote service start` and `stop` run the host, or the Wireless Bridge, in the background, `remote status` shows both, and `remote service setup bridge` says what the bridge needs. These were `axe mirror` commands before AXe 2.2, and the old names still run. See [AXe Mirror](/docs/mirror), [Background Services](/docs/remote-services) and [Developer VPN](/docs/developer-vpn). [AXe for Mac](/docs/axe-for-mac) runs the same commands from the menu bar.
 
+### `signing`
+
+```shell
+axe signing request --note "Install Notes on your iPhone"
+axe signing xcodebuild-flags
+axe signing status
+axe signing import axe-signing.zip
+axe signing remove
+axe signing add --key AuthKey_XXXXXXXXXX.p8 --issuer-id "$ISSUER_ID"
+axe signing payload --to ~/Desktop
+```
+
+For a Mac with none of your certificates, such as a cloud Mac. `signing request` asks you, in AXe Mirror or AXe for Mac, whether that Mac may have your App Store Connect key, and waits for the answer; with a key there already it returns at once. `signing xcodebuild-flags` prints the flags that make `xcodebuild` sign with it, your team included. `signing status` shows which key is there and `signing remove` deletes it. On your own Mac, `signing add` keeps a key you made by hand and `signing payload` makes a zip, or a one-line secret, to hand an agent, which `signing import` takes in. See [Signing for Cloud Agents](/docs/signing).
+
 ## Automation
 
 ### `batch`

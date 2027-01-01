@@ -1,0 +1,131 @@
+<PageHeader
+  breadcrumbs={["Docs", "Remote", "Signing for Cloud Agents"]}
+  title="Signing for Cloud Agents"
+  lede="A cloud Mac has none of your certificates, so a build for your iPhone cannot be signed there. With AXe the agent asks for your signing key, you allow it in AXe Mirror or AXe for Mac, and Xcode on the cloud Mac does the rest."
+  meta={["Asked once for each Mac", "Nothing to upload or paste", "Revoke from the app"]}
+/>
+
+## Overview
+
+A cloud Mac starts from an image: no Apple account in Xcode, no certificates, no profiles. It can build for a simulator, but a build for a real device fails at signing.
+
+What it needs is an App Store Connect API key. With one, `xcodebuild` signs in to Apple and makes the development certificate and the profile itself. AXe keeps that key for you and hands it to a cloud Mac when you say so:
+
+1. **You get a key, once.** Sign in to Apple in AXe Mirror or AXe for Mac and the app has Apple make one. It stays in your Keychain.
+2. **The agent asks.** On the cloud Mac it runs `axe signing request`.
+3. **You allow it.** Your iPhone, iPad or Mac asks whether that Mac may sign your builds. One tap sends the key over the paired, encrypted connection.
+4. **The agent builds.** `xcodebuild` signs on the cloud Mac with the key. Your device signs nothing.
+
+You are asked once for each cloud Mac, not for each build.
+
+## What you need
+
+- **A team in the Apple Developer Program.** Signing in to make a key takes the team's Account Holder or an Admin.
+- **AXe Mirror on your iPhone or iPad, or [AXe for Mac](/docs/axe-for-mac) on your own Mac.** Either can keep the key and answer the agent.
+- **`axe` on the cloud Mac, paired with that app.** See [A cloud Mac](/docs/developer-vpn#a-cloud-mac) for the set-up from nothing.
+- **[Developer VPN](/docs/developer-vpn), for the install.** Signing makes the build; the VPN is how Xcode on the cloud Mac reaches your device to install it.
+
+## Get a key
+
+**Sign In to Apple…** is under **Signing** on AXe Mirror's home screen, and in Settings › Signing in AXe for Mac.
+
+You sign in on Apple's own page, inside the app, and AXe has Apple make a key named after the device. AXe never sees your password and keeps nothing of the sign-in but the key. With more than one team it asks which the key is for.
+
+Each app makes a key of its own: Apple hands a key over once, to whoever made it, so the one on your iPhone is not the one on your Mac.
+
+<Callout variant="info" title="Or add one by hand">
+Signing in uses the calls Apple's own App Store Connect site makes. Apple does not publish them and can change them, so both apps also take a key you made yourself. Make it in App Store Connect under Users and Access › Integrations › Team Keys, download the `.p8`, and give the app the file and the issuer ID shown above the list of keys. On the command line that is `axe signing add --key <file> --issuer-id <id>`.
+</Callout>
+
+## The agent asks, you allow
+
+The [AXe skill](/docs/agent-skills) tells an agent to do this before any build for a real device. On the cloud Mac:
+
+```shell
+axe signing request --note "Install Notes on your iPhone"
+xcodebuild -project Notes.xcodeproj -scheme Notes -destination "id=$DEVICE_UDID" \
+  $(axe signing xcodebuild-flags) build
+```
+
+The app that is connected to that cloud Mac asks **Let “Cloud Mac” sign builds?**, with that Mac's own name in it and the agent's note under it.
+
+- **Allow** sends your key. `axe remote` on the cloud Mac keeps it in `~/.axe/signing`, and the agent's command returns.
+- **Not Now** tells the agent no. It is told not to ask again unless you say so.
+
+If AXe Mirror is closed and Developer VPN is on, your phone shows a notification that a question is waiting. With no key in the app yet, it says so and asks again once there is one.
+
+### When you are asked
+
+| Case | What happens |
+|------|--------------|
+| The cloud Mac already has your key | Nobody is asked. `axe signing request` answers at once, so an agent can run it before every build. |
+| A new cloud Mac | It asks once. |
+| A Mac you had to pair with again | It asks again, even if you allowed it before. |
+| A Mac that was sent the key and no longer has it | It asks again. |
+| A Mac with **Allow Without Asking** on | It is given the key when it asks, with no prompt. |
+
+**Allow Without Asking** is a switch for each Mac, in that Mac's Signing section in AXe Mirror and under Settings › Signing in AXe for Mac. It is off unless you turn it on. It suits an agent product that starts a new cloud Mac for every session. Nothing is ever sent to a Mac that has not asked.
+
+### Your team ID is found for you
+
+`axe signing xcodebuild-flags` asks Apple, with the key, which team it belongs to and adds `DEVELOPMENT_TEAM` to the flags. An app the agent made from nothing needs no team of its own, and the agent has no reason to ask you for one. A team with no certificate or App ID yet has nothing to read it from; then the command says so.
+
+## Take the key back
+
+| Where | What it does |
+|-------|--------------|
+| A Mac's own Signing switch, off | Takes your key back from that Mac. |
+| **Revoke** | Signs in to Apple and switches the key off, so it stops working everywhere it was sent. |
+| **Remove From This iPhone Only**, or **Remove From AXe Only** on a Mac | Forgets the key in the app and leaves it working at Apple. |
+
+A Mac that has your key can sign as your team until you take it back or revoke it. Revoke the key when the agent's work is finished, and sign in again to make a new one when you next need it.
+
+## Without the app: a payload
+
+For a cloud Mac your app is not connected to, or one with no `axe remote` running, hand the agent a payload instead. On your own Mac:
+
+```shell
+axe signing payload --to ~/Desktop    # writes axe-signing.zip and prints the message to send with it
+```
+
+In AXe for Mac, Settings › Signing › **Create Agent Payload…** does the same. Attach the zip to your agent's chat. On the agent's Mac:
+
+```shell
+axe signing import axe-signing.zip    # the key goes to ~/.axe/signing, the zip is deleted
+```
+
+The zip carries its own instructions for a Mac with no `axe`.
+
+Where your agent product saves a machine's set-up, store the payload there as a secret and every new agent can sign from its first minute. `axe signing payload --secret | pbcopy` puts it on the clipboard as one line; save it as the secret `AXE_SIGNING_PAYLOAD`, and have the environment's start command run `axe signing import`, which reads it when given no file.
+
+<Callout variant="warn" title="A payload is the key">
+Anyone with the zip or the secret can sign as your team. Send it to nobody but your agent, never commit it, and revoke the key when the work is done: removing it from AXe does not stop a payload already made from working.
+</Callout>
+
+## Commands
+
+| Command | Where | What it does |
+|---------|-------|--------------|
+| `axe signing request` | Cloud Mac | Asks you for the key and waits. `--note` says what it is for, `--wait` how long to wait (90 seconds unless given), `--json` prints the outcome. |
+| `axe signing xcodebuild-flags` | Cloud Mac | Prints the flags `xcodebuild` needs, team included. `--json` gives them as a list. |
+| `axe signing status` | Either | Which key is here, with most of its ID hidden. |
+| `axe signing import` | Cloud Mac | Takes in a payload, from a zip or from `AXE_SIGNING_PAYLOAD`. |
+| `axe signing remove` | Either | Deletes the key from this Mac. It does not revoke it. |
+| `axe signing add` | Your Mac | Keeps a key you made by hand in your login Keychain. |
+| `axe signing payload` | Your Mac | Makes `axe-signing.zip`, or the one-line secret with `--secret`. |
+
+`axe signing request --json` prints one object with an `outcome`:
+
+| `outcome` | Meaning |
+|-----------|---------|
+| `ready` | The Mac has a key. `already` is `true` when it had one and nobody was asked. |
+| `declined` | You tapped Not Now. |
+| `timedOut` | Nobody answered in time. An empty `shown` means no paired device was connected. |
+| `noHost` | `axe remote` is not running on that Mac, so nobody could be asked. |
+
+## Related
+
+- [Developer VPN](/docs/developer-vpn)
+- [Working with a cloud agent](/cloud-agents)
+- [AI Skill](/docs/agent-skills)
+- [AXe for Mac](/docs/axe-for-mac)

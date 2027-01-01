@@ -23,6 +23,7 @@ import QuickStartPage from "./quick-start.mdx"
 import RemoteServicesPage from "./remote-services.mdx"
 import ScreenshotsVideoPage from "./screenshots-video.mdx"
 import SettingsPage from "./settings.mdx"
+import SigningPage from "./signing.mdx"
 import TestingPage from "./testing.mdx"
 import TroubleshootingPage from "./troubleshooting.mdx"
 import WhatsNewPage from "./whats-new.mdx"
@@ -45,6 +46,7 @@ export const PAGE_COMPONENTS: Record<DocSlug, ComponentType> = {
   "axe-for-mac": AxeForMacPage,
   "remote-services": RemoteServicesPage,
   "developer-vpn": DeveloperVPNPage,
+  signing: SigningPage,
   "physical-devices": PhysicalDevicesPage,
   "iphone-duo": IPhoneDuoPage,
   "agent-mode": AgentModePage,
