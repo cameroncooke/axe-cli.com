@@ -15,7 +15,7 @@ export const metadata = siteMetadata("/cloud-agents", title, description)
 
 const questions = [
   ["Which agents can use AXe?", "Any agent that can run shell commands on an Apple silicon Mac with Xcode. We used Grok Build. The cloud Mac runs AXe from the command line and needs to stay awake during the session."],
-  ["What do I need for a physical device?", "Use AXe 2.4 or later, Xcode 27 or later and AXe Mirror 1.3 or later. Enable Developer Mode and keep the device unlocked. The Mac needs signing credentials to build for your device. Developer VPN is in beta and supports one device per Mac at a time."],
+  ["What do I need for a physical device?", "Use AXe 2.4 or later, Xcode 27 or later and AXe Mirror 1.3 or later. Enable Developer Mode and keep the device unlocked. A cloud Mac has none of your certificates, so your agent asks for your signing key and you allow it in AXe Mirror. Developer VPN is in beta and supports one device per Mac at a time."],
   ["Can I use mobile data?", "You can use Mirror over mobile data. To start or restore an Xcode connection, first join Wi-Fi or another phone’s hotspot. Once Xcode connects, you can switch to mobile data."],
   ["What can the Mac access?", "Only pair with a Mac you trust. While Developer VPN is on, the Mac can reach your device’s developer services. The tunnel carries only traffic between the device and that Mac. The connection is encrypted end to end, even when it uses a relay."],
 ]
@@ -104,7 +104,7 @@ axe remote service start bridge`}</code></pre>
         ))}
         <details id="we-ran-it">
           <summary>How did the Grok Build session go?<Plus /></summary>
-          <p>Grok Build added the button and tested it in about a minute. On a separate run, Xcode connected to an iPhone Duo 85 seconds after we started Developer VPN. A remote tap took about five seconds. We signed the device build on another Mac.</p>
+          <p>Grok Build added the button and tested it in about a minute. On a separate run, Xcode connected to an iPhone Duo 85 seconds after we started Developer VPN. A remote tap took about five seconds. On a later run the cloud Mac asked for our signing key, we tapped Allow in AXe Mirror, and it built, signed and installed an app on the iPhone Duo itself.</p>
           <Image src="/cloud-agents/story/grok-session.jpg" width={830} height={330} alt="Grok Build reports that the button works and the next test needs the iPhone camera." />
         </details>
       </div>
