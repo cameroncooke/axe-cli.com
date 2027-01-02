@@ -1,9 +1,10 @@
 import { siteMetadata } from "../_components/site-metadata"
 import Link from "next/link"
-import { ChevronRight, Cloud, Laptop, LockKeyhole, Smartphone } from "lucide-react"
+import { Check, ChevronRight, Cloud, Laptop, LockKeyhole, Smartphone, X } from "lucide-react"
 import Orbit from "../cloud-agents/Orbit"
 import { ToolShell } from "../_components/tool-page"
-import { ConnectionDiagram, ConnectionDiagramTall, TunnelDiagram } from "../mirror/_components/diagrams"
+import { TunnelDiagram } from "../mirror/_components/diagrams"
+import Route from "./Route"
 import s from "./vpn.module.css"
 
 export const metadata = siteMetadata(
@@ -49,22 +50,42 @@ export default function DeveloperVPNPage() {
           <p className={s.label}><LockKeyhole size={21} />How it works</p>
           <h2>A private tunnel.<br /><span>Encrypted end to end.</span></h2>
           <p>Developer VPN joins two things: your iPhone or iPad, and the Mac you paired. It carries Xcode’s connection to your device and nothing else.</p>
-          <div className={s.diagram}>
-            <div className={s.wide}><ConnectionDiagram vpn /></div>
-            <div className={s.tall}><ConnectionDiagramTall vpn /></div>
+          <Route />
+          <h3 className={s.who}>Who can see what</h3>
+          <div className={s.seen}>
+            <div>
+              <h4>Your device and your Mac</h4>
+              <ul>
+                <li><Check />Everything Xcode sends and receives: installs, launches, the debugger and logs</li>
+                <li><Check />Each other’s public key, swapped when you paired</li>
+              </ul>
+            </div>
+            <div>
+              <h4>AXe</h4>
+              <p>We run the relay, hosted in Germany.</p>
+              <ul>
+                <li><Check />At the relay: both IP addresses and public connection IDs</li>
+                <li><Check />Short-lived operational logs and totals, such as connection counts and traffic volume</li>
+                <li><X />What is inside. The relay has no key and stores no traffic</li>
+                <li><X />Who you are. There is no account, no analytics and no tracking</li>
+              </ul>
+            </div>
+            <div>
+              <h4>Everyone else</h4>
+              <ul>
+                <li><X />The networks in between carry encrypted packets. They cannot read them</li>
+                <li><X />A device you have not paired is refused</li>
+              </ul>
+            </div>
           </div>
           <div className={s.facts}>
             <div>
-              <h3>Encrypted from end to end</h3>
-              <p>Everything Xcode sends to your device, and everything that comes back, is encrypted between the two. Nobody in between can read it, AXe’s relay included.</p>
+              <h3>Encrypted before it leaves</h3>
+              <p>Your device and the Mac do the encrypting themselves, with keys that stay on those two. The relay encrypts nothing and decrypts nothing. The connection is QUIC, through the open-source iroh library.</p>
             </div>
             <div>
               <h3>Only the Mac you paired</h3>
               <p>Pairing swaps public keys. Your device connects to that Mac and no other, and the Mac accepts your device and no other. There is no account and no password.</p>
-            </div>
-            <div>
-              <h3>Direct, or through a relay</h3>
-              <p>The two connect directly when their networks allow it. When they cannot, AXe’s relay forwards the encrypted packets. It sees the two IP addresses and public IDs, and cannot read what is inside.</p>
             </div>
             <div>
               <h3>Xcode’s traffic only</h3>
@@ -73,6 +94,7 @@ export default function DeveloperVPNPage() {
           </div>
           <div className={s.links}>
             <Link href="/docs/developer-vpn#is-it-safe">Read the full security notes <ChevronRight /></Link>
+            <Link href="/mirror/privacy#developer-vpn">Privacy policy <ChevronRight /></Link>
           </div>
         </section>
         <section className={s.trust}>
