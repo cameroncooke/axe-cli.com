@@ -29,6 +29,12 @@
 .content,.trust { width: min(88%,1080px); margin: auto; padding-bottom: clamp(70px,9vw,135px); }
 .content > p:not(.label), .trust > p { font-size: clamp(18px,1.55vw,23px); max-width: 52ch; margin: 1.15em 0 2em; }
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 5vw; }
+.diagram { max-width: 860px; padding: clamp(12px,3vw,34px); border: 1px solid #ffffff24; border-radius: 22px; background: #0a101c; }
+.tall { display: none; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 5vw; margin-top: 2.2em; }
+.facts > div { border-top: 1px solid #ffffff24; padding: 1.3em 0 1.5em; }
+.page .facts h3 { font-size: clamp(21px,1.8vw,26px); }
+.facts p { margin-top: .6em; font-size: .94em; max-width: 44ch; }
 .options > div, .page details { border-top: 1px solid #ffffff24; }
 .options > div > svg { color: #68ecff; width: 36px; height: 36px; margin: 1.5em 0 1em; stroke-width: 1.5; }
 .options p { margin: .85em 0 .65em; font-size: .94em; }
@@ -40,7 +46,9 @@
 .page details a { display: inline; font-size: inherit; }
 @media (max-width: 760px) {
   .page h1 { font-size: clamp(26px,8.1vw,56px); }
-  .options { grid-template-columns: 1fr; }
+  .options, .facts { grid-template-columns: 1fr; }
+  .wide { display: none; }
+  .tall { display: block; max-width: 400px; margin: auto; }
   .links { flex-direction: column; }
   .hero { padding-top: 58px; }
   .page .label { font-size: 16px; }

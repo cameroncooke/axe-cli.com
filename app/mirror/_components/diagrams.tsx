@@ -51,15 +51,36 @@ function Lock({ x, y, color = CYAN }: { x: number; y: number; color?: string }) 
   )
 }
 
-/** Your Mac and your device, the direct path between them, and the relay path used when there is none. */
-export function ConnectionDiagram() {
+const MIRROR_LINK = {
+  id: "conn",
+  title: "How AXe Mirror connects",
+  desc: "Your Mac, running axe remote, and your iPhone or iPad, running AXe Mirror, connect directly when they can. When they cannot, the same encrypted traffic passes through a relay, which cannot read it.",
+  out: "video →",
+  back: "← touches",
+  mac: ["Your Mac", "axe remote", "the simulator and your agent"],
+  device: ["Your iPhone or iPad", "AXe Mirror", "the picture and your touches"],
+}
+
+const VPN_LINK = {
+  id: "vpn-conn",
+  title: "How Developer VPN connects",
+  desc: "The Mac you paired, running Xcode and the Wireless Bridge, and your iPhone or iPad, running Developer VPN in AXe Mirror, connect directly when they can. When they cannot, the same encrypted traffic passes through a relay, which cannot read it.",
+  out: "install, run →",
+  back: "← debug",
+  mac: ["The Mac you paired", "Xcode + Wireless Bridge", "at home or in the cloud"],
+  device: ["Your iPhone or iPad", "Developer VPN", "your app, installed and running"],
+}
+
+/**
+ * The Mac and your device, the direct path between them, and the relay path used when there is none.
+ * Mirror and Developer VPN connect the same way, so `vpn` only changes the words.
+ */
+export function ConnectionDiagram({ vpn = false }: { vpn?: boolean }) {
+  const link = vpn ? VPN_LINK : MIRROR_LINK
   return (
-    <svg viewBox="0 0 760 380" role="img" aria-labelledby="conn-title conn-desc" className="w-full h-auto">
-      <title id="conn-title">How AXe Mirror connects</title>
-      <desc id="conn-desc">
-        Your Mac, running axe remote, and your iPhone or iPad, running AXe Mirror, connect directly when they can. When
-        they cannot, the same encrypted traffic passes through a relay, which cannot read it.
-      </desc>
+    <svg viewBox="0 0 760 380" role="img" aria-labelledby={`${link.id}-title ${link.id}-desc`} className="w-full h-auto">
+      <title id={`${link.id}-title`}>{link.title}</title>
+      <desc id={`${link.id}-desc`}>{link.desc}</desc>
 
       {/* Relay path */}
       <path d="M150 190 C 220 60, 300 52, 330 52" fill="none" stroke={SUB} strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" />
@@ -87,33 +108,104 @@ export function ConnectionDiagram() {
       </text>
 
       <text x="290" y="222" textAnchor="middle" fontFamily={MONO} fontSize="11.5" fill={SUB}>
-        video →
+        {link.out}
       </text>
       <text x="492" y="222" textAnchor="middle" fontFamily={MONO} fontSize="11.5" fill={SUB}>
-        ← touches
+        {link.back}
       </text>
 
       {/* Devices */}
       <Laptop x={20} y={182} />
       <text x="100" y="312" textAnchor="middle" fontFamily={FONT} fontSize="17" fontWeight="500" fill={TEXT}>
-        Your Mac
+        {link.mac[0]}
       </text>
       <text x="100" y="332" textAnchor="middle" fontFamily={MONO} fontSize="12.5" fill={SUB}>
-        axe remote
+        {link.mac[1]}
       </text>
       <text x="100" y="352" textAnchor="middle" fontFamily={FONT} fontSize="12.5" fill={MUTED}>
-        the simulator and your agent
+        {link.mac[2]}
       </text>
 
       <Phone x={610} y={172} />
       <text x="641" y="312" textAnchor="middle" fontFamily={FONT} fontSize="17" fontWeight="500" fill={TEXT}>
-        Your iPhone or iPad
+        {link.device[0]}
       </text>
       <text x="641" y="332" textAnchor="middle" fontFamily={MONO} fontSize="12.5" fill={SUB}>
-        AXe Mirror
+        {link.device[1]}
       </text>
       <text x="641" y="352" textAnchor="middle" fontFamily={FONT} fontSize="12.5" fill={MUTED}>
-        the picture and your touches
+        {link.device[2]}
+      </text>
+    </svg>
+  )
+}
+
+/**
+ * The same picture as ConnectionDiagram, stacked for a phone's width so the words stay readable.
+ * Pages show one or the other by width.
+ */
+export function ConnectionDiagramTall({ vpn = false }: { vpn?: boolean }) {
+  const link = vpn ? VPN_LINK : MIRROR_LINK
+  const id = `${link.id}-tall`
+  return (
+    <svg viewBox="0 0 340 414" role="img" aria-labelledby={`${id}-title ${id}-desc`} className="w-full h-auto">
+      <title id={`${id}-title`}>{link.title}</title>
+      <desc id={`${id}-desc`}>{link.desc}</desc>
+
+      {/* Direct path */}
+      <path d="M70 104 V 296" fill="none" stroke={CYAN} strokeWidth="3" strokeLinecap="round" />
+      <path d="M70 102l-7 12h14z M70 298l-7 -12h14z" fill={CYAN} />
+      <Lock x={70} y={200} />
+      <text x="96" y="190" fontFamily={FONT} fontSize="15" fontWeight="500" fill={CYAN}>
+        Direct
+      </text>
+      <text x="96" y="208" fontFamily={FONT} fontSize="12" fill={SUB}>
+        encrypted from
+      </text>
+      <text x="96" y="224" fontFamily={FONT} fontSize="12" fill={SUB}>
+        end to end
+      </text>
+
+      {/* Relay path */}
+      <path d="M268 102 V 298" fill="none" stroke={SUB} strokeWidth="2" strokeDasharray="3 9" strokeLinecap="round" />
+      <rect x="214" y="160" width="108" height="80" rx="12" fill={PANEL} stroke={LINE} strokeWidth="1.5" />
+      <text x="268" y="186" textAnchor="middle" fontFamily={FONT} fontSize="15" fontWeight="500" fill={TEXT}>
+        Relay
+      </text>
+      <text x="268" y="205" textAnchor="middle" fontFamily={FONT} fontSize="11.5" fill={SUB}>
+        only when needed
+      </text>
+      <text x="268" y="222" textAnchor="middle" fontFamily={FONT} fontSize="11.5" fill={MUTED}>
+        cannot read it
+      </text>
+
+      {/* Devices */}
+      <rect x="4" y="4" width="332" height="96" rx="16" fill={PANEL} stroke={LINE} />
+      <g transform="translate(20 21) scale(.62)">
+        <Laptop x={0} y={0} />
+      </g>
+      <text x="134" y="42" fontFamily={FONT} fontSize="16" fontWeight="500" fill={TEXT}>
+        {link.mac[0]}
+      </text>
+      <text x="134" y="62" fontFamily={MONO} fontSize="11.5" fill={SUB}>
+        {link.mac[1]}
+      </text>
+      <text x="134" y="80" fontFamily={FONT} fontSize="12" fill={MUTED}>
+        {link.mac[2]}
+      </text>
+
+      <rect x="4" y="300" width="332" height="110" rx="16" fill={PANEL} stroke={LINE} />
+      <g transform="translate(48 314) scale(.7)">
+        <Phone x={0} y={0} />
+      </g>
+      <text x="134" y="344" fontFamily={FONT} fontSize="16" fontWeight="500" fill={TEXT}>
+        {link.device[0]}
+      </text>
+      <text x="134" y="364" fontFamily={MONO} fontSize="11.5" fill={SUB}>
+        {link.device[1]}
+      </text>
+      <text x="134" y="382" fontFamily={FONT} fontSize="12" fill={MUTED}>
+        {link.device[2]}
       </text>
     </svg>
   )

@@ -3,7 +3,7 @@ import Link from "next/link"
 import { ChevronRight, Cloud, Laptop, LockKeyhole, Smartphone } from "lucide-react"
 import Orbit from "../cloud-agents/Orbit"
 import { ToolShell } from "../_components/tool-page"
-import { TunnelDiagram } from "../mirror/_components/diagrams"
+import { ConnectionDiagram, ConnectionDiagramTall, TunnelDiagram } from "../mirror/_components/diagrams"
 import s from "./vpn.module.css"
 
 export const metadata = siteMetadata(
@@ -45,6 +45,36 @@ export default function DeveloperVPNPage() {
             </div>
           </div>
         </section>
+        <section className={s.content} id="security">
+          <p className={s.label}><LockKeyhole size={21} />How it works</p>
+          <h2>A private tunnel.<br /><span>Encrypted end to end.</span></h2>
+          <p>Developer VPN joins two things: your iPhone or iPad, and the Mac you paired. It carries Xcode’s connection to your device and nothing else.</p>
+          <div className={s.diagram}>
+            <div className={s.wide}><ConnectionDiagram vpn /></div>
+            <div className={s.tall}><ConnectionDiagramTall vpn /></div>
+          </div>
+          <div className={s.facts}>
+            <div>
+              <h3>Encrypted from end to end</h3>
+              <p>Everything Xcode sends to your device, and everything that comes back, is encrypted between the two. Nobody in between can read it, AXe’s relay included.</p>
+            </div>
+            <div>
+              <h3>Only the Mac you paired</h3>
+              <p>Pairing swaps public keys. Your device connects to that Mac and no other, and the Mac accepts your device and no other. There is no account and no password.</p>
+            </div>
+            <div>
+              <h3>Direct, or through a relay</h3>
+              <p>The two connect directly when their networks allow it. When they cannot, AXe’s relay forwards the encrypted packets. It sees the two IP addresses and public IDs, and cannot read what is inside.</p>
+            </div>
+            <div>
+              <h3>Xcode’s traffic only</h3>
+              <p>The tunnel has one route: your Mac. Safari, Mail and every other app on your device connect as they always do, and never pass through your Mac or AXe.</p>
+            </div>
+          </div>
+          <div className={s.links}>
+            <Link href="/docs/developer-vpn#is-it-safe">Read the full security notes <ChevronRight /></Link>
+          </div>
+        </section>
         <section className={s.trust}>
           <h2>Choose which Mac <span>to trust.</span></h2>
           <p>Pair only with a Mac you trust. Xcode can install apps, read device information and debug builds. Disconnect in AXe Mirror when you finish.</p>
@@ -52,6 +82,10 @@ export default function DeveloperVPNPage() {
             <summary>What goes through Developer VPN?</summary>
             <p>Only traffic between your device and the paired Mac uses the encrypted connection. Your web browsing and mail keep their usual routes.</p>
             <TunnelDiagram />
+          </details>
+          <details>
+            <summary>How does Xcode reach my device?</summary>
+            <p>The Wireless Bridge on the Mac tells Xcode your device is still there and passes Xcode’s connection through the tunnel. Xcode works as it does on your own Wi-Fi, and still checks that your device trusts that Mac. The tunnel gives Xcode a path to your device. Only you can give it permission, on the device, with its passcode and a code.</p>
           </details>
           <details>
             <summary>How does this differ from simulator streaming?</summary>
