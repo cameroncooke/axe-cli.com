@@ -1,6 +1,6 @@
 import { siteMetadata } from "../_components/site-metadata"
 import Link from "next/link"
-import { Check, ChevronRight, Cloud, Laptop, LockKeyhole, Smartphone, X } from "lucide-react"
+import { ChevronRight, Cloud, Laptop, LockKeyhole, Smartphone } from "lucide-react"
 import Orbit from "../cloud-agents/Orbit"
 import { ToolShell } from "../_components/tool-page"
 import { TunnelDiagram } from "../mirror/_components/diagrams"
@@ -48,50 +48,30 @@ export default function DeveloperVPNPage() {
         </section>
         <section className={s.content} id="security">
           <p className={s.label}><LockKeyhole size={21} />How it works</p>
-          <h2>A private tunnel.<br /><span>Encrypted end to end.</span></h2>
-          <p>Developer VPN joins two things: your iPhone or iPad, and the Mac you paired. It carries Xcode’s connection to your device and nothing else.</p>
+          <h2 className={s.securityTitle}>End-to-end encryption.<br /><span>Between paired devices.</span></h2>
+          <p>Developer VPN carries Xcode’s connection over encrypted QUIC, using the open-source iroh library. The encryption endpoints are AXe’s Wireless Bridge on the Mac and AXe Mirror’s VPN extension on your iPhone or iPad.</p>
           <Route />
-          <h3 className={s.who}>Who can see what</h3>
-          <div className={s.seen}>
-            <div>
-              <h4>Your device and your Mac</h4>
-              <ul>
-                <li><Check />Everything Xcode sends and receives: installs, launches, the debugger and logs</li>
-                <li><Check />Each other’s public key, swapped when you paired</li>
-              </ul>
-            </div>
-            <div>
-              <h4>AXe</h4>
-              <p>We run the relay, hosted in Germany.</p>
-              <ul>
-                <li><Check />At the relay: both IP addresses and public connection IDs</li>
-                <li><Check />Short-lived operational logs and totals, such as connection counts and traffic volume</li>
-                <li><X />What is inside. The relay has no key and stores no traffic</li>
-                <li><X />Who you are. There is no account, no analytics and no tracking</li>
-              </ul>
-            </div>
-            <div>
-              <h4>Everyone else</h4>
-              <ul>
-                <li><X />The networks in between carry encrypted packets. They cannot read them</li>
-                <li><X />A device you have not paired is refused</li>
-              </ul>
-            </div>
-          </div>
           <div className={s.facts}>
             <div>
-              <h3>Encrypted before it leaves</h3>
-              <p>Your device and the Mac do the encrypting themselves, with keys that stay on those two. The relay encrypts nothing and decrypts nothing. The connection is QUIC, through the open-source iroh library.</p>
+              <h3>App privacy</h3>
+              <p>AXe Mirror has no accounts, analytics, advertising or tracking. The relay records limited operational data, described below.</p>
             </div>
             <div>
-              <h3>Only the Mac you paired</h3>
-              <p>Pairing swaps public keys. Your device connects to that Mac and no other, and the Mac accepts your device and no other. There is no account and no password.</p>
+              <h3>Public-key authentication</h3>
+              <p>Pairing exchanges public keys. Each endpoint accepts only its paired device; other devices are refused. The connection requires no account or password.</p>
             </div>
             <div>
-              <h3>Xcode’s traffic only</h3>
-              <p>The tunnel has one route: your Mac. Safari, Mail and every other app on your device connect as they always do, and never pass through your Mac or AXe.</p>
+              <h3>Traffic scope</h3>
+              <p>App installs, launches, debugging, logs and device information use the tunnel. It adds one route to the Mac and changes no DNS. Other apps keep their usual network routes.</p>
             </div>
           </div>
+          <details className={s.privacy}>
+            <summary>What can AXe see?</summary>
+            <div className={s.privacyBody}>
+              <p><strong>The relay cannot read your content and does not store it.</strong> It has no encryption key. AXe runs the relay, hosted by Hetzner in Germany. It sees IP addresses and public connection IDs, and keeps short-lived operational logs and totals, such as connection counts and traffic volume.</p>
+              <p><strong>AXe Mirror has no analytics or tracking.</strong> It has no accounts or advertising. The tunnel uses end-to-end encrypted QUIC through the open-source iroh library. It has one route, to your Mac, and changes no DNS.</p>
+            </div>
+          </details>
           <div className={s.links}>
             <Link href="/docs/developer-vpn#is-it-safe">Read the full security notes <ChevronRight /></Link>
             <Link href="/mirror/privacy#developer-vpn">Privacy policy <ChevronRight /></Link>

@@ -4,14 +4,14 @@
  * says the same thing in words.
  */
 
-const CYAN = "#22D3EE"
-const CYAN_LIGHT = "#67E8F9"
-const PANEL = "#111620"
-const LINE = "#2A3244"
-const TEXT = "#E2E8F0"
-const SUB = "#8B9AB5"
-const MUTED = "#64748B"
-const FONT = "Rubik, system-ui, sans-serif"
+export const CYAN = "#22D3EE"
+export const CYAN_LIGHT = "#67E8F9"
+export const PANEL = "#111620"
+export const LINE = "#2A3244"
+export const TEXT = "#E2E8F0"
+export const SUB = "#8B9AB5"
+export const MUTED = "#64748B"
+export const FONT = "Rubik, system-ui, sans-serif"
 const MONO = "'Roboto Mono', Monaco, Consolas, monospace"
 
 function Laptop({ x, y }: { x: number; y: number }) {
@@ -41,7 +41,7 @@ function Phone({ x, y }: { x: number; y: number }) {
   )
 }
 
-function Lock({ x, y, color = CYAN }: { x: number; y: number; color?: string }) {
+export function Lock({ x, y, color = CYAN }: { x: number; y: number; color?: string }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <circle r="15" fill="#07090F" stroke={color} strokeWidth="1.5" />
@@ -317,7 +317,7 @@ export function HowItWorksDiagram() {
   )
 }
 
-function Pill({ x, y, w, label, color = LINE, text = TEXT }: { x: number; y: number; w: number; label: string; color?: string; text?: string }) {
+export function Pill({ x, y, w, label, color = LINE, text = TEXT }: { x: number; y: number; w: number; label: string; color?: string; text?: string }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect width={w} height="38" rx="10" fill="#0C1017" stroke={color} strokeWidth="1.5" />
