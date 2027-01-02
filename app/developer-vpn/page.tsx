@@ -88,6 +88,10 @@ export default function DeveloperVPNPage() {
             <p>The Wireless Bridge on the Mac tells Xcode your device is still there and passes Xcode’s connection through the tunnel. Xcode works as it does on your own Wi-Fi, and still checks that your device trusts that Mac. The tunnel gives Xcode a path to your device. Only you can give it permission, on the device, with its passcode and a code.</p>
           </details>
           <details>
+            <summary>Does AXe Mirror need to stay open?</summary>
+            <p>No. Once the VPN is connected you can switch to another app. The VPN is a separate part of AXe Mirror that runs in the background, and iOS shows it as connected in Settings. It and the Wireless Bridge on the Mac carry Xcode’s traffic, and nothing in between can read it. To stop it, choose Disconnect VPN in AXe Mirror.</p>
+          </details>
+          <details>
             <summary>How does this differ from simulator streaming?</summary>
             <p>With <Link href="/streaming">simulator streaming</Link>, the app runs in a simulator on the Mac. With Developer VPN, AXe Mirror connects your device to Xcode. The app runs on your iPhone or iPad and the debugger stays on the Mac.</p>
           </details>
