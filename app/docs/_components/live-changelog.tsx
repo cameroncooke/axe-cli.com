@@ -39,12 +39,20 @@ function ReleaseEntry({ release, isLatest }: { release: GhRelease; isLatest: boo
         {isLatest ? <span className="tc-badge new">latest</span> : null}
         <a href={release.htmlUrl} target="_blank" rel="noreferrer">View on GitHub ↗</a>
       </div>
-      <ReleaseBody body={release.body} />
+      <ReleaseBody body={release.body} tag={release.tagName} />
     </div>
   )
 }
 
-function ReleaseBody({ body }: { body: string }): ReactNode {
+// Release notes are written for GitHub, where a link such as README.md#settings is relative to
+// the repository. On this page it would point into /docs and lead nowhere, so it is resolved
+// against the repository as it was at that release.
+function releaseHref(href: string | undefined, tag: string): string | undefined {
+  if (!href || /^([a-z][a-z0-9+.-]*:|\/|#)/i.test(href)) return href
+  return `https://github.com/cameroncooke/AXe/blob/${encodeURIComponent(tag)}/${href.replace(/^\.\//, "")}`
+}
+
+function ReleaseBody({ body, tag }: { body: string; tag: string }): ReactNode {
   const cleaned = body.trim()
   if (!cleaned) return <p className="muted">No release notes provided.</p>
   return (
@@ -56,7 +64,7 @@ function ReleaseBody({ body }: { body: string }): ReactNode {
         h3: ({ children }) => <h5>{children}</h5>,
         h4: ({ children }) => <h5>{children}</h5>,
         a: ({ href, children }) => (
-          <a href={href} target="_blank" rel="noreferrer">
+          <a href={releaseHref(href, tag)} target="_blank" rel="noreferrer">
             {children}
           </a>
         ),
