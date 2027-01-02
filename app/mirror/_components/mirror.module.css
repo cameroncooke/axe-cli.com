@@ -53,6 +53,7 @@
   position: absolute;
   z-index: -1;
   inset: -32% -50%;
+  pointer-events: none;
   background: radial-gradient(ellipse 46% 50% at 48% 51%, #007de453, transparent),
               radial-gradient(ellipse 30% 48% at 63% 57%, #203ec44a, transparent);
 }

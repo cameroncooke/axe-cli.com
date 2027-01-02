@@ -81,6 +81,7 @@
   position: absolute;
   inset: -24%;
   z-index: -1;
+  pointer-events: none;
   background: radial-gradient(ellipse, #204a9485, transparent 69%);
 }
 .window { border-radius: 2.4cqw; overflow: hidden; box-shadow: 0 1px 0 #ffffff8a, 0 5cqw 10cqw #0009; }

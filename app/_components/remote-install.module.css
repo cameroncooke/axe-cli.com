@@ -33,6 +33,7 @@
   z-index: -1;
   position: absolute;
   inset: -65% 0 -30%;
+  pointer-events: none;
   background: radial-gradient(ellipse, color-mix(in srgb, var(--tint) 13%, transparent), transparent 70%);
 }
 .actor, .controls, .demo button, .chapters button {
